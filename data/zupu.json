@@ -1,7 +1,7 @@
 {
  "app": "family-tree-github",
  "version": 1,
- "updatedAt": "2026-12-20T08:10:19.015Z",
+ "updatedAt": "2026-12-20T09:21:20.490Z",
  "familyName": "福建仙游三会张氏家族",
  "persons": [
   {
@@ -11,7 +11,7 @@
    "birth": "",
    "death": "",
    "title": "祖公",
-   "bio": "",
+   "bio": "三会后厝迁入",
    "parentId": null,
    "spouseIds": [
     "py0in286"
@@ -57,6 +57,374 @@
    "bio": "",
    "parentId": "pd4fzmtl",
    "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "p1z1k3or",
+   "name": "张元模",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "",
+   "parentId": "pzek6npi",
+   "spouseIds": [
+    "pmmnq3ut",
+    "pvqv998d"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pmmnq3ut",
+   "name": "张原配",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "名不详",
+   "parentId": null,
+   "spouseIds": [
+    "p1z1k3or"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pvqv998d",
+   "name": "陈井头",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "继配与先夫生子张金莺",
+   "parentId": null,
+   "spouseIds": [
+    "p1z1k3or"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pri0s4zj",
+   "name": "张凤德",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "",
+   "parentId": "pzek6npi",
+   "spouseIds": [
+    "pitk1xo6"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pitk1xo6",
+   "name": "吴旺妹",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "与前夫王子维生女",
+   "parentId": null,
+   "spouseIds": [
+    "pri0s4zj"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pe4r1ol1",
+   "name": "张三子",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "",
+   "parentId": "pzek6npi",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pcgbko2x",
+   "name": "张公",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "一房",
+   "bio": "子亡",
+   "parentId": "pt2tipp1",
+   "spouseIds": [
+    "px7lplyr"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "px7lplyr",
+   "name": "张原配",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "名不详",
+   "parentId": null,
+   "spouseIds": [
+    "pcgbko2x"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pplz62y8",
+   "name": "张公",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "二房",
+   "bio": "",
+   "parentId": "pt2tipp1",
+   "spouseIds": [
+    "pb884vvx",
+    "pkgwe88p"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pb884vvx",
+   "name": "温西埔",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "夫亡改嫁吴望",
+   "parentId": null,
+   "spouseIds": [
+    "pplz62y8"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pkgwe88p",
+   "name": "吴望",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "两顾",
+   "bio": "",
+   "parentId": null,
+   "spouseIds": [
+    "pplz62y8"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pamttiaf",
+   "name": "张公",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "三房",
+   "bio": "子亡",
+   "parentId": "pt2tipp1",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pta9mgkv",
+   "name": "张公",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "四房",
+   "bio": "",
+   "parentId": "pt2tipp1",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "p2g43i8v",
+   "name": "张子",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "亡",
+   "parentId": "p1z1k3or",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pyf3zvw3",
+   "name": "张女",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "亡",
+   "parentId": "p1z1k3or",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "py9iuoz6",
+   "name": "张金莺",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "",
+   "parentId": "p1z1k3or",
+   "spouseIds": [
+    "pd2yb9xz"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pd2yb9xz",
+   "name": "张淑英",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "",
+   "parentId": null,
+   "spouseIds": [
+    "py9iuoz6"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pwbb83rt",
+   "name": "张阿国",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "出祖大济",
+   "parentId": "p1z1k3or",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pxkr6c6r",
+   "name": "张亭哥",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "嫁鲤南",
+   "parentId": "p1z1k3or",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pvn1mrbz",
+   "name": "张国添",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "",
+   "parentId": "py9iuoz6",
+   "spouseIds": [
+    "ppo44gui"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "ppfr5bvd",
+   "name": "张国棋",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "夭折",
+   "parentId": "py9iuoz6",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pqvcgzbu",
+   "name": "张国平",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "",
+   "parentId": "py9iuoz6",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pnsmdvir",
+   "name": "张国友",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "8岁夭折",
+   "parentId": "py9iuoz6",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pap018ji",
+   "name": "张淑华",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "嫁园庄",
+   "parentId": "py9iuoz6",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "p16o2cs9",
+   "name": "张国强",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "",
+   "parentId": "py9iuoz6",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "ppo44gui",
+   "name": "庄芹哥",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "",
+   "parentId": null,
+   "spouseIds": [
+    "pvn1mrbz"
+   ],
    "avatar": null,
    "photos": []
   }
