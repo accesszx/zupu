@@ -1,7 +1,64 @@
 {
-  "app": "family-tree-github",
-  "version": 1,
-  "updatedAt": "2026-12-20T00:00:00.000Z",
-  "familyName": "福建仙游三会张氏家族",
-  "persons": []
+ "app": "family-tree-github",
+ "version": 1,
+ "updatedAt": "2026-12-20T08:10:19.015Z",
+ "familyName": "福建仙游三会张氏家族",
+ "persons": [
+  {
+   "id": "pd4fzmtl",
+   "name": "张石公",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "祖公",
+   "bio": "",
+   "parentId": null,
+   "spouseIds": [
+    "py0in286"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "py0in286",
+   "name": "张天爱",
+   "gender": "female",
+   "birth": "",
+   "death": "",
+   "title": "",
+   "bio": "",
+   "parentId": null,
+   "spouseIds": [
+    "pd4fzmtl"
+   ],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pzek6npi",
+   "name": "张公",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "长子",
+   "bio": "",
+   "parentId": "pd4fzmtl",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  },
+  {
+   "id": "pt2tipp1",
+   "name": "张公",
+   "gender": "male",
+   "birth": "",
+   "death": "",
+   "title": "次子",
+   "bio": "",
+   "parentId": "pd4fzmtl",
+   "spouseIds": [],
+   "avatar": null,
+   "photos": []
+  }
+ ]
 }
