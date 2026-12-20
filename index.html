@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>张氏族谱 · 网页版</title>
+<script src="https://aisearch-task.bj.bcebos.com/static/tailwindcss-3.4.17.js"></script>
+<script src="https://aisearch-task.bj.bcebos.com/static/echarts-5.6.0.min.js"></script>
+<style>
+:root{
+  --ink:#241f1a; --ink-soft:#5a5148; --red:#b5342b; --red-dark:#8d241d;
+  --indigo:#2f4858; --gold:#c9a24a; --line:#ded3c2; --card-bg:#fffdf9; --brand-rgb:181,52,43;
+  --serif:'Songti SC','STSong','SimSun',Georgia,serif;
+  --sans:'PingFang SC','HarmonyOS Sans SC','Microsoft YaHei',-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; font-family:var(--sans); color:var(--ink); font-size:16px; line-height:1.65;
+  background:#f7f1ea;
+  background-attachment:fixed; min-height:100vh;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120,100,70,.045) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(90deg, rgba(120,100,70,.035) 0 1px, transparent 1px 4px);
+  opacity:.75;
+}
+.wrap{position:relative; z-index:1;}
+
+.app-header{position:sticky; top:0; z-index:40; background:rgba(253,251,246,.82); backdrop-filter:blur(14px); border-bottom:1px solid var(--line);}
+.seal{width:42px; height:42px; flex:0 0 auto; border-radius:9px; background:linear-gradient(140deg,var(--red),var(--red-dark)); color:#fff; font-family:var(--serif); font-size:24px; font-weight:700; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(181,52,43,.28); transform:rotate(-3deg);}
+.tbtn,.tbtn-primary{display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:600; border-radius:10px; cursor:pointer; padding:8px 12px; border:1px solid var(--line); background:#fff; color:var(--ink); transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, border-color .18s; white-space:nowrap;}
+.tbtn:hover{border-color:rgba(var(--brand-rgb),.45); box-shadow:0 4px 14px rgba(181,52,43,.10); transform:translateY(-1px);}
+.tbtn:focus-visible,.tbtn-primary:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+.tbtn-primary{background:linear-gradient(140deg,var(--red),var(--red-dark)); color:#fff; border-color:transparent;}
+.tbtn-primary:hover{box-shadow:0 8px 22px rgba(181,52,43,.26); transform:translateY(-1px);}
+.save-dot{font-size:12px; color:var(--ink-soft); display:inline-flex; align-items:center; gap:5px; padding:4px 9px; border-radius:999px; background:rgba(255,255,255,.7); border:1px solid var(--line);}
+.save-dot i{width:7px; height:7px; border-radius:50%; background:#4c8f5c; display:inline-block;}
+.save-dot[data-s="saving"] i{background:var(--gold);}
+.save-dot[data-s="failed"] i{background:var(--red);}
+
+.hero{position:relative; overflow:hidden;}
+.kpi{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(255,253,249,.82)); border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:0 4px 16px rgba(36,31,26,.05);}
+.kpi-label{font-size:12px; color:var(--ink-soft); letter-spacing:.06em;}
+.kpi-value{font-family:var(--serif); font-size:26px; font-weight:700; line-height:1.15; color:var(--red-dark);}
+.kpi-value small{font-size:13px; font-family:var(--sans); font-weight:400; color:var(--ink-soft); margin-left:3px;}
+
+.tabs{display:flex; gap:6px; padding:5px; background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:999px;}
+.tab{border:0; background:transparent; cursor:pointer; font-family:var(--sans); font-size:14px; font-weight:600; color:var(--ink-soft); padding:7px 16px; border-radius:999px; transition:background .18s,color .18s;}
+.tab:hover{color:var(--ink);}
+.tab[aria-selected="true"]{background:linear-gradient(140deg,var(--red),var(--red-dark)); color:#fff; box-shadow:0 6px 16px rgba(181,52,43,.22);}
+
+.tree-root{position:relative;}
+.tnode{position:relative; margin-top:10px;}
+.tnode-row{display:flex; align-items:flex-start; gap:8px;}
+.tnode-card{display:flex; align-items:center; gap:12px; background:var(--card-bg); border:1px solid var(--line); border-radius:13px; padding:9px 12px; cursor:pointer; flex:1 1 auto; min-width:0; transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, border-color .18s; box-shadow:0 2px 8px rgba(36,31,26,.05);}
+.tnode-card:hover{border-color:rgba(var(--brand-rgb),.5); box-shadow:0 10px 24px rgba(181,52,43,.13); transform:translateY(-2px);}
+.tnode-card:focus-visible{outline:2px solid var(--gold); outline-offset:2px;}
+.tnode-card.is-match{border-color:var(--gold); box-shadow:0 0 0 2px rgba(201,162,74,.4);}
+.tnode-card.is-dim{opacity:.42;}
+.avatar{width:46px; height:46px; flex:0 0 auto; border-radius:11px; overflow:hidden; display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-size:20px; font-weight:700; color:#fff; background:linear-gradient(140deg,var(--indigo),#1e3340);}
+.avatar.f{background:linear-gradient(140deg,var(--red),var(--red-dark));}
+.avatar img{width:100%; height:100%; object-fit:cover; display:block;}
+.tnode-main{min-width:0; flex:1 1 auto;}
+.tnode-name{font-size:16px; font-weight:700; display:flex; align-items:center; gap:7px; flex-wrap:wrap;}
+.badge{font-size:12px; font-weight:600; padding:1px 7px; border-radius:999px; border:1px solid transparent; white-space:nowrap;}
+.badge.m{background:rgba(47,72,88,.10); color:var(--indigo); border-color:rgba(47,72,88,.28);}
+.badge.f{background:rgba(181,52,43,.10); color:var(--red-dark); border-color:rgba(181,52,43,.28);}
+.badge.gold{background:rgba(201,162,74,.16); color:#856426; border-color:rgba(201,162,74,.4);}
+.tnode-meta{font-size:13px; color:var(--ink-soft); margin-top:2px;}
+.tnode-spouse{font-size:13px; color:#7a6a4f; margin-top:3px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+.tnode-spouse .sp-tag{color:#a08a63; font-size:12px;}
+.sp-link{font:inherit; font-size:13px; color:#8a6d3b; background:#fdf6e7; border:1px solid #eadfc4; border-radius:999px; padding:1px 9px; cursor:pointer; line-height:1.6;}
+.sp-link:hover{background:#f7ecd2; border-color:#d9c9a3;}
+.sp-link.sp-f{color:#a4568a; background:#fdf1f8; border-color:#f0d3e6;}
+.sp-link.sp-f:hover{background:#f9e3f1; border-color:#e3bcd6;}
+.tnode-side{flex:0 0 auto; display:flex; align-items:center; gap:8px;}
+.chip{font-size:12px; color:var(--ink-soft); background:rgba(255,255,255,.9); border:1px solid var(--line); border-radius:999px; padding:2px 8px; display:inline-flex; align-items:center; gap:4px; white-space:nowrap;}
+.toggle{width:26px; height:26px; flex:0 0 auto; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; color:var(--ink-soft); display:flex; align-items:center; justify-content:center; font-size:14px; line-height:1;}
+.toggle:hover{border-color:rgba(var(--brand-rgb),.45); color:var(--red-dark);}
+.tnode-children{position:relative; margin-left:22px; padding-left:24px; border-left:1px solid rgba(201,162,74,.55);}
+.tnode-children>.tnode::before{content:""; position:absolute; left:-24px; top:32px; width:24px; height:1px; background:rgba(201,162,74,.55);}
+.tnode.collapsed>.tnode-children{display:none;}
+
+.card-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(238px,1fr)); gap:12px;}
+.pcard{background:var(--card-bg); border:1px solid var(--line); border-radius:14px; padding:12px; display:flex; gap:12px; cursor:pointer; transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, border-color .18s; box-shadow:0 2px 8px rgba(36,31,26,.05);}
+.pcard:hover{border-color:rgba(var(--brand-rgb),.5); box-shadow:0 10px 24px rgba(181,52,43,.13); transform:translateY(-2px);}
+.pcard-name{font-size:16px; font-weight:700; display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
+.pcard-meta{font-size:13px; color:var(--ink-soft); margin-top:3px;}
+
+.input,.select{width:100%; font-family:var(--sans); font-size:15px; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:10px; padding:8px 11px;}
+textarea.input{resize:vertical; min-height:84px; line-height:1.6;}
+.input:focus,.select:focus,textarea.input:focus{outline:2px solid rgba(201,162,74,.55); outline-offset:1px; border-color:var(--gold);}
+.field-label{font-size:13px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; display:block;}
+.seg{display:flex; gap:6px;}
+.seg label{flex:1; text-align:center; font-size:14px; font-weight:600; padding:7px 10px; border-radius:9px; border:1px solid var(--line); background:#fff; cursor:pointer; color:var(--ink-soft); transition:.18s;}
+.seg input{position:absolute; opacity:0; width:1px; height:1px;}
+.seg label:hover{border-color:rgba(var(--brand-rgb),.4);}
+.seg label:has(input:checked){background:linear-gradient(140deg,var(--indigo),#1e3340); border-color:transparent; color:#fff;}
+
+.drawer{position:fixed; inset:0; z-index:60; display:none; pointer-events:none;}
+.drawer.open{display:block;}
+.drawer-panel{pointer-events:auto; position:absolute; top:0; right:0; height:100%; width:min(94vw,440px); background:linear-gradient(180deg,#fffdf9,#fbf5eb); border-left:1px solid var(--line); box-shadow:-18px 0 44px rgba(36,31,26,.18); overflow-y:auto; animation:slideIn .32s cubic-bezier(.2,.8,.2,1);}
+@keyframes slideIn{from{transform:translateX(18px); opacity:.92}to{transform:none; opacity:1}}
+.drawer-head{position:sticky; top:0; z-index:2; background:rgba(253,251,246,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); padding:14px 16px; display:flex; align-items:center; gap:12px;}
+.gallery{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.gitem{position:relative; aspect-ratio:1/1; border-radius:10px; overflow:hidden; border:1px solid var(--line); background:#fff; cursor:zoom-in;}
+.gitem img{width:100%; height:100%; object-fit:cover; display:block;}
+.gops{position:absolute; left:0; right:0; bottom:0; display:flex; gap:4px; padding:6px; background:linear-gradient(0deg,rgba(24,20,17,.78),transparent);}
+.gops button{flex:1; font-size:12px; font-weight:600; border:0; border-radius:7px; padding:4px 0; cursor:pointer; background:rgba(255,255,255,.92); color:var(--ink);}
+.gops button:hover{background:#fff; color:var(--red-dark);}
+.upload-tile{aspect-ratio:1/1; border:1.5px dashed rgba(var(--brand-rgb),.45); border-radius:10px; background:rgba(181,52,43,.05); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer; font-size:13px; color:var(--red-dark); font-weight:600; text-align:center; padding:6px;}
+.upload-tile:hover{background:rgba(181,52,43,.1);}
+.relation-block{background:rgba(255,255,255,.82); border:1px solid var(--line); border-radius:12px; padding:11px 12px;}
+.mini-btn{font-size:13px; font-weight:600; border:1px solid var(--line); background:#fff; border-radius:9px; padding:5px 10px; cursor:pointer; color:var(--ink);}
+.mini-btn:hover{border-color:rgba(var(--brand-rgb),.45); color:var(--red-dark);}
+.danger-btn{font-size:13px; font-weight:600; border:1px solid rgba(181,52,43,.5); background:rgba(181,52,43,.08); color:var(--red-dark); border-radius:9px; padding:5px 10px; cursor:pointer;}
+.danger-btn:hover{background:rgba(181,52,43,.16);}
+
+.modal{position:fixed; inset:0; z-index:70; display:none; padding:18px;}
+.modal.open{display:flex; align-items:center; justify-content:center;}
+.modal-backdrop{position:absolute; inset:0; background:rgba(36,31,26,.5); backdrop-filter:blur(3px);}
+.modal-card{position:relative; width:min(96vw,520px); max-height:88vh; overflow-y:auto; background:#fffdf9; border-radius:16px; border:1px solid var(--line); box-shadow:0 28px 70px rgba(36,31,26,.28); padding:18px; animation:pop .3s cubic-bezier(.2,.8,.2,1);}
+@keyframes pop{from{transform:translateY(12px) scale(.99); opacity:.94}to{transform:none; opacity:1}}
+.pick-row{display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:1px solid var(--line); background:#fff; cursor:pointer; margin-bottom:7px; font-size:15px; width:100%; text-align:left;}
+.pick-row:hover{border-color:rgba(var(--brand-rgb),.5); background:rgba(181,52,43,.05);}
+
+.lightbox{position:fixed; inset:0; z-index:80; display:none; align-items:center; justify-content:center; flex-direction:column; background:rgba(24,20,17,.88); padding:24px;}
+.lightbox.open{display:flex;}
+.lightbox img{max-width:92vw; max-height:80vh; border-radius:12px; box-shadow:0 24px 60px rgba(0,0,0,.5);}
+.lightbox-cap{color:#f3ece0; font-size:14px; text-align:center; margin-top:12px;}
+
+.toast{position:fixed; left:50%; bottom:26px; z-index:90; transform:translateX(-50%); background:#241f1a; color:#fdfaf4; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:500; opacity:0; pointer-events:none; transition:opacity .25s, transform .25s; box-shadow:0 12px 30px rgba(0,0,0,.25);}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
+
+.empty-hint{border:1.5px dashed var(--line); border-radius:14px; padding:26px 18px; text-align:center; color:var(--ink-soft); font-size:15px; background:rgba(255,255,255,.6);}
+details.guide{background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:4px 16px; margin-top:22px;}
+details.guide summary{cursor:pointer; font-size:15px; font-weight:700; padding:11px 0; list-style:none; color:var(--red-dark);}
+details.guide summary::-webkit-details-marker{display:none;}
+details.guide summary::before{content:"▸ ";}
+details.guide[open] summary::before{content:"▾ ";}
+.chart-box{height:270px; width:100%;}
+.section-title{font-size:19px; font-weight:700; display:flex; align-items:center; gap:9px;}
+.section-title::before{content:""; width:4px; height:18px; border-radius:2px; background:linear-gradient(180deg,var(--red),var(--gold)); display:inline-block;}
+.stat-card{background:rgba(255,255,255,.86); border:1px solid var(--line); border-radius:14px; padding:12px 14px;}
+@media (min-width:1024px){ body.drawer-open > .wrap{padding-right:452px;} }
+@media (max-width:640px){
+  .tnode-children{margin-left:12px; padding-left:16px;}
+  .tnode-children>.tnode::before{left:-16px; width:16px;}
+  .gallery{grid-template-columns:repeat(2,1fr);}
+}
+.mode-badge{font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; border:1px solid transparent; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;}
+.mode-badge.is-edit{background:rgba(201,162,74,.18); color:#856426; border-color:rgba(201,162,74,.45);}
+.mode-badge.is-guest{background:rgba(47,72,88,.10); color:var(--indigo); border-color:rgba(47,72,88,.3);}
+.mode-badge.is-lock{background:rgba(120,110,95,.12); color:#6b6154; border-color:rgba(120,110,95,.32);}
+.edit-only{display:none !important;}
+body.role-editor .edit-only{display:inline-flex !important;}
+.info-row{display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-bottom:1px dashed var(--line); font-size:15px;}
+.info-row:last-child{border-bottom:0;}
+.info-label{flex:0 0 72px; color:var(--ink-soft); font-size:13px; font-weight:600; padding-top:2px;}
+.info-value{flex:1 1 auto; min-width:0; word-break:break-word;}
+.info-value em{color:#9b9188; font-style:normal;}
+.readonly-note{background:rgba(47,72,88,.07); border:1px solid rgba(47,72,88,.2); border-radius:12px; padding:10px 12px; font-size:13px; color:var(--ink-soft); line-height:1.6;}
+
+/* 世系树：缩放、专注、定位 */
+.zoom-ctrl{display:inline-flex; align-items:center; gap:2px; background:rgba(255,255,255,.85); border:1px solid var(--line); border-radius:10px; padding:2px;}
+.zoom-btn{min-width:30px; height:28px; border:0; background:transparent; cursor:pointer; font-size:14px; font-weight:700; color:var(--ink-soft); border-radius:8px; font-family:var(--sans); padding:0 6px;}
+.zoom-btn:hover{background:rgba(181,52,43,.09); color:var(--red-dark);}
+.zoom-val{min-width:50px; text-align:center; font-size:13px; font-weight:600; color:var(--ink-soft);}
+.move-ctrl{display:inline-flex; gap:2px; margin-right:5px; vertical-align:middle;}
+.move-btn{min-width:24px; height:24px; border:1px solid var(--line); background:#fff; border-radius:7px; cursor:pointer; font-size:11px; line-height:1; color:var(--ink-soft); padding:0 4px; font-family:var(--sans);}
+.move-btn:hover:not(:disabled){background:rgba(181,52,43,.09); color:var(--red-dark); border-color:var(--red);}
+.move-btn:disabled{opacity:.3; cursor:not-allowed;}
+.mini-btn:disabled{opacity:.35; cursor:not-allowed;}
+.tree-stage{position:relative; max-height:76vh; overflow:auto; padding:4px 6px 12px; border-radius:14px;}
+.tree-stage.is-focus{position:fixed; inset:0; z-index:75; max-height:none; background:#f7f1ea; padding:24px 22px 70px; border-radius:0;}
+.focus-exit{display:none;}
+.tree-stage.is-focus .focus-exit{display:inline-flex; position:fixed; right:18px; top:16px; z-index:78;}
+#treeRoot{transform-origin:top left;}
+
+/* 称谓计算 */
+.rel-panel{background:rgba(255,255,255,.84); border:1px solid var(--line); border-radius:16px; padding:16px;}
+.rel-field{position:relative;}
+.rel-sug{position:absolute; left:0; right:0; top:100%; z-index:12; margin-top:4px; max-height:232px; overflow:auto; background:#fffdf9; border:1px solid var(--line); border-radius:12px; box-shadow:0 14px 34px rgba(36,31,26,.16);}
+.rel-sug button{display:block; width:100%; text-align:left; border:0; background:transparent; padding:8px 11px; font-size:14px; cursor:pointer; color:var(--ink); font-family:var(--sans);}
+.rel-sug button:hover{background:rgba(181,52,43,.08);}
+.rel-picked{margin-top:6px; font-size:13px; color:var(--red-dark); font-weight:600;}
+.rel-card{background:rgba(255,255,255,.92); border:1px solid var(--line); border-radius:14px; padding:13px 15px; margin-bottom:10px;}
+.rel-answer{font-size:16px; font-weight:600; line-height:1.6;}
+.rel-answer b{color:var(--red-dark); font-family:var(--serif); font-size:19px; margin:0 2px;}
+.rel-path{font-size:13px; color:var(--ink-soft); margin-top:5px; line-height:1.6;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app-header">
+    <div class="max-w-[1180px] mx-auto px-4 md:px-6 min-h-[66px] py-2 flex items-center gap-3">
+      <div class="seal" aria-hidden="true">谱</div>
+      <div class="min-w-0">
+        <div class="text-[16px] font-bold leading-tight truncate" id="hdrFamily">家族族谱</div>
+        <div class="text-[12px] leading-tight text-[var(--ink-soft)]">网页版 · 数据保存在本机浏览器</div>
+      </div>
+      <div class="ml-auto flex items-center gap-2 flex-wrap justify-end">
+        <span class="save-dot edit-only" id="saveDot" data-s="saved"><i></i><span id="saveText">已保存</span></span>
+        <span class="mode-badge is-guest" id="modeBadge">只读浏览</span>
+        <button class="tbtn" type="button" id="btnExport" aria-label="导出备份">
+          <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
+          <span class="hidden md:inline">导出备份</span>
+        </button>
+        <button class="tbtn" type="button" id="btnLogin" aria-label="维护人登录">
+          <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 10.5V8a5.5 5.5 0 0 1 11 0v2.5"/><rect x="4.5" y="10.5" width="15" height="9" rx="2.4"/></svg>
+          <span class="hidden md:inline">维护人登录</span>
+        </button>
+        <button class="tbtn edit-only" type="button" id="btnSettings" aria-label="权限设置">
+          <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+          <span class="hidden md:inline">权限设置</span>
+        </button>
+        <button class="tbtn-primary edit-only" type="button" id="btnAdd" aria-label="新增成员">
+          <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>新增成员</span>
+        </button>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden" aria-hidden="true">
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="max-w-[1180px] mx-auto px-4 md:px-6 pt-7 pb-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7">
+        <div class="text-[12px] tracking-widest text-[var(--ink-soft)]">FAMILY TREE · 世系表</div>
+        <h1 class="mt-2 mb-3 text-[32px] md:text-[40px] font-black leading-tight" id="heroTitle" style="font-family:var(--serif)">一谱藏全家，专人维护、家人共览</h1>
+        <p class="text-[16px] leading-relaxed text-[var(--ink-soft)] max-w-[560px]" id="heroLead">
+          族谱由维护人统一录入，家人打开即可查看完整世系与影像资料，页面上不提供任何修改入口。
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button class="tbtn edit-only" type="button" id="btnQuickAdd">＋ 录入一位成员</button>
+          <button class="tbtn" type="button" id="btnExpandAll">展开全部世代</button>
+          <button class="tbtn" type="button" id="btnCollapseAll">收起全部世代</button>
+        </div>
+      </div>
+      <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+        <div class="kpi"><div class="kpi-label">收录成员</div><div class="kpi-value" id="kpiTotal">0<small>人</small></div></div>
+        <div class="kpi"><div class="kpi-label">已传世代</div><div class="kpi-value" id="kpiGen">0<small>代</small></div></div>
+        <div class="kpi"><div class="kpi-label">在世成员</div><div class="kpi-value" id="kpiAlive">0<small>人</small></div></div>
+        <div class="kpi"><div class="kpi-label">影像资料</div><div class="kpi-value" id="kpiPhoto">0<small>张</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-[1180px] mx-auto px-4 md:px-6 pb-16">
+    <div class="flex items-center gap-3 flex-wrap mb-5">
+      <div class="tabs" role="tablist" aria-label="视图切换">
+        <button class="tab" type="button" role="tab" id="tabTree" aria-selected="true" aria-controls="viewTree">族谱树</button>
+        <button class="tab" type="button" role="tab" id="tabList" aria-selected="false" aria-controls="viewList">成员名录</button>
+        <button class="tab" type="button" role="tab" id="tabStats" aria-selected="false" aria-controls="viewStats">数据统计</button>
+        <button class="tab" type="button" role="tab" id="tabRel" aria-selected="false" aria-controls="viewRel">称谓计算</button>
+      </div>
+      <div class="ml-auto flex items-center gap-2 flex-wrap">
+        <label class="sr-only" for="searchInput">搜索成员</label>
+        <input class="input" id="searchInput" type="search" placeholder="搜索姓名、字号或生平关键词" style="width:min(72vw,300px)">
+      </div>
+    </div>
+
+    <section id="viewTree" role="tabpanel" aria-labelledby="tabTree">
+      <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+        <div class="section-title">族谱世系树</div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="zoom-ctrl" role="group" aria-label="世系树缩放">
+            <button class="zoom-btn" type="button" id="btnZoomOut" aria-label="缩小">−</button>
+            <span class="zoom-val" id="zoomVal">100%</span>
+            <button class="zoom-btn" type="button" id="btnZoomIn" aria-label="放大">＋</button>
+            <button class="zoom-btn" type="button" id="btnZoomReset" aria-label="重置缩放">重置</button>
+          </div>
+          <button class="tbtn" type="button" id="btnFocus">专注查看</button>
+        </div>
+      </div>
+      <div id="treeStage" class="tree-stage">
+        <button class="tbtn focus-exit" type="button" id="btnFocusExit">✕ 退出专注</button>
+        <div class="tree-root" id="treeRoot">
+          <div class="empty-hint">正在载入家族数据…</div>
+        </div>
+      </div>
+      <div class="text-[13px] text-[var(--ink-soft)] mt-2" id="treeHint">点击卡片查看资料，点击左侧圆点收起或展开分支</div>
+    </section>
+
+    <section id="viewList" role="tabpanel" aria-labelledby="tabList" hidden>
+      <div class="section-title mb-3">成员名录</div>
+      <div class="card-grid" id="listGrid"></div>
+    </section>
+
+    <section id="viewStats" role="tabpanel" aria-labelledby="tabStats" hidden>
+      <div class="section-title mb-3">家族数据总览</div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="stat-card md:col-span-2">
+          <div class="text-[15px] font-bold mb-1">各世代人数分布</div>
+          <div class="chart-box" id="chartGen"></div>
+        </div>
+        <div class="stat-card">
+          <div class="text-[15px] font-bold mb-1">男女比例</div>
+          <div class="chart-box" id="chartGender"></div>
+        </div>
+        <div class="stat-card">
+          <div class="text-[15px] font-bold mb-1">在世与已故</div>
+          <div class="chart-box" id="chartLife"></div>
+        </div>
+        <div class="stat-card md:col-span-2">
+          <div class="text-[15px] font-bold mb-2">世代速览</div>
+          <div class="overflow-x-auto">
+            <table style="width:100%; border-collapse:collapse; font-size:15px;">
+              <thead>
+                <tr style="background:rgba(181,52,43,.07);">
+                  <th style="text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:14px;">世代</th>
+                  <th style="text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:14px;">成员</th>
+                  <th style="text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:14px;">人数</th>
+                  <th style="text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); font-size:14px;">在世</th>
+                </tr>
+              </thead>
+              <tbody id="genTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewRel" role="tabpanel" aria-labelledby="tabRel" hidden>
+      <div class="section-title mb-3">亲属称谓计算</div>
+      <div class="rel-panel">
+        <div class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-4">输入两位成员，自动算出彼此该怎么称呼。可直接输入姓名，也可从下拉提示里挑；同名成员用「第几代 · 父名」区分。</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+          <div class="rel-field">
+            <label class="field-label" for="relA">第一位成员</label>
+            <input class="input" id="relA" type="search" placeholder="输入成员姓名" autocomplete="off">
+            <div class="rel-sug" id="relSugA" hidden></div>
+            <div class="rel-picked" id="relPickedA"></div>
+          </div>
+          <div class="rel-field">
+            <label class="field-label" for="relB">第二位成员</label>
+            <input class="input" id="relB" type="search" placeholder="输入成员姓名" autocomplete="off">
+            <div class="rel-sug" id="relSugB" hidden></div>
+            <div class="rel-picked" id="relPickedB"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap mb-4">
+          <button class="tbtn-primary" type="button" id="btnRelCalc">计算称谓</button>
+          <button class="tbtn" type="button" id="btnRelSwap">交换两人</button>
+          <button class="tbtn" type="button" id="btnRelClear">清空</button>
+        </div>
+        <div id="relResult"></div>
+      </div>
+    </section>
+
+    <details class="guide">
+      <summary>维护权限与备份说明</summary>
+      <div class="text-[15px] leading-relaxed text-[var(--ink-soft)] pb-4">
+        <p class="mb-2"><strong>权限分工</strong>：页面默认是「只读浏览」，任何人都能查看世系、资料与照片，但不出现任何编辑入口；族谱的增删与修改由维护人统一负责。</p>
+        <p class="mb-2"><strong>维护人登录</strong>：点顶栏「维护人登录」，输入维护口令即进入编辑模式，可改姓名、性别、生卒年、字号与生平，可增删成员、上传或删除照片；点「权限设置」还能修改口令、生成只读分发版、从备份文件恢复数据或退出编辑模式。</p>
+        <p class="mb-2"><strong>增删成员</strong>：编辑模式下顶栏「新增成员」可新建独立支系，或挂在某位成员名下作为子女；资料面板里也能直接添加配偶与子女。删除时可选择「仅删除本人（子女上移）」或「连同后代整支删除」。</p>
+        <p class="mb-2"><strong>调整同一世的顺序</strong>：编辑模式下，卡片右侧的 ◀ ▶ 可把该成员与相邻的同辈对调；资料面板的「世系顺序」区块会显示其同辈排位，也可在那里前后对调。同一代的左右排布由各层父辈的顺序逐级决定，把各房、各支的长幼依次调好后，整代就按新顺序排列。</p>
+        <p class="mb-2"><strong>增删图片</strong>：资料面板顶部是头像，下方相册可一次选多张照片；每张照片可「设为主图」（升为头像）或删除，点图可放大查看。上传时图片会自动压缩，避免占满空间。</p>
+        <p class="mb-2"><strong>让家人看到最新族谱</strong>：维护人在「权限设置」里点「下载只读分发版」，会得到一个内嵌当前全部世系与照片的网页文件；把它发到家族群里，家人双击即可浏览，页面上不出现任何编辑与登录入口。</p>
+        <p class="mb-2"><strong>数据保存</strong>：改动自动写入本机浏览器数据库，关掉页面再打开仍在。清除浏览器数据会丢失，所以建议定期点「导出备份」保存文件；换电脑或换浏览器时，由维护人在「权限设置」里选择该文件恢复数据（含全部照片）。</p>
+        <p class="mb-0">维护口令只认本机：修改后的口令对当前这台电脑生效，其他设备上的页面仍使用文件内置的初始口令。该口令用于防止家人误改，属日常保管措施。</p>
+      </div>
+    </details>
+  </main>
+</div>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="成员资料">
+    <div class="drawer-head">
+      <div class="avatar" id="drawerAvatar">?</div>
+      <div class="min-w-0">
+        <div class="text-[16px] font-bold truncate" id="drawerName">成员</div>
+        <div class="text-[12px] text-[var(--ink-soft)]" id="drawerSub">—</div>
+      </div>
+      <button class="toggle ml-auto" type="button" data-close="drawer" aria-label="关闭">✕</button>
+    </div>
+    <div class="px-4 py-4" id="drawerBody"></div>
+  </div>
+</aside>
+
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="modal"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="新增成员">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="text-[18px] font-bold" id="modalTitle">新增成员</div>
+      <button class="toggle ml-auto" type="button" data-close="modal" aria-label="关闭">✕</button>
+    </div>
+    <form id="addForm" autocomplete="off">
+      <div class="mb-3">
+        <label class="field-label" for="fName">姓名（必填）</label>
+        <input class="input" id="fName" name="name" required placeholder="如：成员姓名">
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="field-label">性别</label>
+          <div class="seg">
+            <label><input type="radio" name="gender" value="male" checked><span>男</span></label>
+            <label><input type="radio" name="gender" value="female"><span>女</span></label>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="fTitle">字号 / 称谓</label>
+          <input class="input" id="fTitle" name="title" placeholder="如：字守仁">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="field-label" for="fBirth">出生年</label>
+          <input class="input" id="fBirth" name="birth" placeholder="如：1955">
+        </div>
+        <div>
+          <label class="field-label" for="fDeath">去世年（在世留空）</label>
+          <input class="input" id="fDeath" name="death" placeholder="如：2014">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="field-label" for="fParent">挂靠到</label>
+        <select class="select" id="fParent" name="parentId"></select>
+      </div>
+      <div class="mb-4">
+        <label class="field-label" for="fBio">生平简介</label>
+        <textarea class="input" id="fBio" name="bio" placeholder="籍贯、职业、主要事迹等"></textarea>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button class="tbtn-primary" type="submit">确认添加</button>
+        <button class="tbtn" type="button" data-close="modal">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="spouseModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="spouseModal"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="录入配偶">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="text-[18px] font-bold" id="spouseModalTitle">录入配偶</div>
+      <button class="toggle ml-auto" type="button" data-close="spouseModal" aria-label="关闭">✕</button>
+    </div>
+    <form id="spouseForm" autocomplete="off">
+      <div class="mb-3">
+        <label class="field-label" for="spName">配偶姓名（必填）</label>
+        <input class="input" id="spName" name="name" required placeholder="如：配偶姓名">
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="field-label">性别</label>
+          <div class="seg">
+            <label><input type="radio" name="spGender" value="male"><span>男</span></label>
+            <label><input type="radio" name="spGender" value="female"><span>女</span></label>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="spTitle">称谓 / 备注</label>
+          <input class="input" id="spTitle" name="title" placeholder="如：配某氏、入赘、两顾">
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="field-label" for="spBirth">出生年</label>
+          <input class="input" id="spBirth" name="birth" placeholder="如：1955">
+        </div>
+        <div>
+          <label class="field-label" for="spDeath">去世年（在世留空）</label>
+          <input class="input" id="spDeath" name="death" placeholder="如：2014">
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="field-label" for="spBio">生平简介</label>
+        <textarea class="input" id="spBio" name="bio" placeholder="籍贯、娘家、职业等"></textarea>
+      </div>
+      <p class="text-[13px] leading-relaxed text-[var(--ink-soft)] mb-3">配偶在此直接录入为新成员，录入后即出现在世系表的配偶一栏，点名字就能补照片和资料。</p>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button class="tbtn-primary" type="submit">确认录入</button>
+        <button class="tbtn" type="button" data-close="spouseModal">取消</button>
+      </div>
+      <button class="mini-btn mt-3" type="button" id="spPickExisting">该配偶已在族谱中，改为从现有成员选择</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="pickModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="pickModal"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="选择成员">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="text-[18px] font-bold" id="pickTitle">选择成员</div>
+      <button class="toggle ml-auto" type="button" data-close="pickModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="mb-3">
+      <input class="input" id="pickSearch" type="search" placeholder="输入姓名筛选">
+    </div>
+    <div id="pickList"></div>
+  </div>
+</div>
+
+<div class="modal" id="authModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="authModal"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="维护人登录">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="text-[18px] font-bold">维护人登录</div>
+      <button class="toggle ml-auto" type="button" data-close="authModal" aria-label="关闭">✕</button>
+    </div>
+    <p class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-3">族谱以加密方式保存在本机：输入维护口令后解锁编辑，可增删成员、修改资料与照片；家人无需口令，浏览维护人发出的只读分发版即可。</p>
+    <div class="mb-3">
+      <label class="field-label" for="authPass">维护口令</label>
+      <input class="input" id="authPass" type="password" autocomplete="off" placeholder="请输入维护口令">
+    </div>
+    <label class="flex items-center gap-2 text-[14px] mb-4" style="cursor:pointer">
+      <input type="checkbox" id="authRemember" checked> 记住本机解锁（方便，但本机被他人使用时可被解开）
+    </label>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button class="tbtn-primary" type="button" id="authSubmit">进入编辑模式</button>
+      <button class="tbtn" type="button" data-close="authModal">取消</button>
+    </div>
+    <p class="text-[13px] leading-relaxed text-[var(--ink-soft)] mt-3 mb-0">首次使用可用初始口令 zhangpu2026 解锁，解锁后请立即在「权限设置」中改成自己的口令；口令用于派生加密密钥，忘记后数据无法恢复，请务必记牢。</p>
+  </div>
+</div>
+
+<div class="modal" id="setModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="setModal"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="权限设置">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="text-[18px] font-bold">权限设置</div>
+      <button class="toggle ml-auto" type="button" data-close="setModal" aria-label="关闭">✕</button>
+    </div>
+    <p class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-3">口令只用于派生出加密密钥，数据经 AES-256-GCM 加密后才写入本机；口令本身不落盘、也不保存任何可离线比对的指纹，忘记后无法找回。</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+      <div>
+        <label class="field-label" for="newPass">新维护口令（至少 8 位）</label>
+        <input class="input" id="newPass" type="password" autocomplete="off">
+      </div>
+      <div>
+        <label class="field-label" for="newPass2">再次输入</label>
+        <input class="input" id="newPass2" type="password" autocomplete="off">
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap mb-4">
+      <button class="tbtn-primary" type="button" id="btnSavePass">保存新口令</button>
+      <button class="tbtn" type="button" id="btnResetPass">改回初始口令</button>
+    </div>
+    <div class="relation-block mb-4">
+      <div class="text-[15px] font-bold mb-1">生成只读分发版</div>
+      <div class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-2">导出一个内嵌当前族谱数据的网页文件。家人双击打开即可查看完整世系与照片，页面不出现登录与编辑入口，适合在家族群里转发。</div>
+      <button class="tbtn" type="button" id="btnMakeReadonly">下载只读分发版</button>
+    </div>
+    <div class="relation-block mb-4">
+      <div class="text-[15px] font-bold mb-1">从备份文件恢复数据</div>
+      <div class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-2">选择此前用「导出备份」下载的数据文件，会用文件内容替换本机当前族谱，操作不可撤销，仅维护人使用。</div>
+      <button class="tbtn" type="button" id="btnImportBackup">选择备份文件导入</button>
+    </div>
+    <div class="relation-block mb-4">
+      <div class="text-[15px] font-bold mb-1">清空全部族谱数据</div>
+      <div class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-2">删除本机保存的全部成员资料、照片与影像，恢复为一张空白族谱，便于重新录入。操作不可撤销，建议先「导出备份」。</div>
+      <button class="danger-btn" type="button" id="btnWipeData">清空全部数据</button>
+    </div>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button class="danger-btn" type="button" id="btnExitEdit">退出并锁定</button>
+      <span class="text-[13px] text-[var(--ink-soft)]">退出后清除本机解锁，需重新输入口令才能查看</span>
+    </div>
+  </div>
+</div>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <img src="" alt="" id="lightboxImg">
+  <div class="lightbox-cap" id="lightboxCap"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<input type="file" id="hiddenAvatar" accept="image/*" class="hidden" aria-hidden="true">
+<input type="file" id="hiddenGallery" accept="image/*" multiple class="hidden" aria-hidden="true">
+
+<script>
+/* ===================== 基础工具 ===================== */
+var $ = function(sel, el){ return (el || document).querySelector(sel); };
+var $$ = function(sel, el){ return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
+function uid(){ return 'p' + Math.random().toString(36).slice(2, 9); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $('#toast'); if(!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+/* ===================== 状态 ===================== */
+var state = null;
+var ui = { view: 'tree', selectedId: null, expanded: {}, query: '', pendingParent: null, pickCb: null, zoom: 1, relA: null, relB: null };
+
+function demoState(){
+  return { familyName: '福建仙游三会张氏家族', persons: [] };
+}
+
+function normalize(raw){
+  var s = raw && typeof raw === 'object' ? raw : {};
+  var persons = Array.isArray(s.persons) ? s.persons : [];
+  persons = persons.map(function(p){
+    return {
+      id: typeof p.id === 'string' && p.id ? p.id : uid(),
+      name: p.name || '未命名',
+      gender: p.gender === 'female' ? 'female' : 'male',
+      birth: p.birth == null ? '' : String(p.birth),
+      death: p.death == null ? '' : String(p.death),
+      title: p.title || '',
+      bio: p.bio || '',
+      parentId: p.parentId || null,
+      spouseIds: Array.isArray(p.spouseIds) ? p.spouseIds.slice() : [],
+      avatar: typeof p.avatar === 'string' && p.avatar ? p.avatar : null,
+      photos: Array.isArray(p.photos) ? p.photos.slice() : []
+    };
+  });
+  var ids = {};
+  persons.forEach(function(p){ ids[p.id] = true; });
+  persons.forEach(function(p){
+    if(p.parentId && !ids[p.parentId]) p.parentId = null;
+    p.spouseIds = p.spouseIds.filter(function(sid){ return ids[sid] && sid !== p.id; });
+  });
+  return { familyName: s.familyName || '家族族谱', persons: persons };
+}
+
+/* ===================== 存储 ===================== */
+/* ===================== 存储：口令派生密钥 + AES-256-GCM 加密 ===================== */
+var DB_NAME = 'familyTreeDB_v3', STORE = 'kv';
+var VAULT_KEY = 'secureVault';        /* 加密保险箱（本机唯一数据源） */
+var LEGACY_KEY = 'familyTree';        /* 旧版明文数据，仅用于一次性迁移 */
+var LEGACY_LS_KEY = 'familyTreeBackup_v3';
+var PBKDF2_ITER = 600000;             /* PBKDF2-HMAC-SHA256 迭代次数 */
+var VAULT_VER = 'family-tree-vault-v2';
+var SALT_LEN = 16, IV_LEN = 12, KEY_BITS = 256;
+
+function openDB(){
+  return new Promise(function(resolve, reject){
+    if(!('indexedDB' in window)){ reject(new Error('no indexedDB')); return; }
+    var req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = function(){ var db = req.result; if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE); };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ reject(req.error || new Error('idb open fail')); };
+  });
+}
+function kvSet(key, val){
+  return openDB().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).put(val, key);
+      tx.oncomplete = function(){ resolve(true); };
+      tx.onerror = function(){ reject(tx.error); };
+      tx.onabort = function(){ reject(tx.error); };
+    });
+  });
+}
+function kvGet(key){
+  return openDB().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(STORE, 'readonly');
+      var r = tx.objectStore(STORE).get(key);
+      r.onsuccess = function(){ resolve(r.result); };
+      r.onerror = function(){ reject(r.error); };
+    });
+  });
+}
+function kvDel(key){
+  return openDB().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(STORE, 'readwrite');
+      tx.objectStore(STORE).delete(key);
+      tx.oncomplete = function(){ resolve(true); };
+      tx.onerror = function(){ reject(tx.error); };
+      tx.onabort = function(){ reject(tx.error); };
+    });
+  });
+}
+
+/* --- 二进制与 Base64 互转（分块，避免大字符串爆栈） --- */
+function bufToB64(buf){
+  var bytes = new Uint8Array(buf), chunk = 0x8000, parts = [];
+  for(var i = 0; i < bytes.length; i += chunk){
+    parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + chunk)));
+  }
+  return btoa(parts.join(''));
+}
+function b64ToBuf(b64){
+  var s = atob(String(b64)), out = new Uint8Array(s.length);
+  for(var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+var vault = { key: null, pack: null };   /* key 只在解锁后存在于内存 */
+
+/* --- 密钥派生：PBKDF2-HMAC-SHA256 --- */
+function deriveKey(pass, saltBuf, iter, extractable){
+  var enc = new TextEncoder();
+  return crypto.subtle.importKey('raw', enc.encode(String(pass)), { name: 'PBKDF2' }, false, ['deriveKey'])
+    .then(function(base){
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBuf, iterations: iter || PBKDF2_ITER, hash: 'SHA-256' },
+        base,
+        { name: 'AES-GCM', length: KEY_BITS },
+        !!extractable,
+        ['encrypt', 'decrypt']
+      );
+    });
+}
+/* --- AES-256-GCM 加解密，密文自带完整性校验 --- */
+function aesEncrypt(key, text){
+  var iv = crypto.getRandomValues(new Uint8Array(IV_LEN));
+  var data = new TextEncoder().encode(String(text));
+  return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, data).then(function(ct){
+    return { iv: bufToB64(iv), ct: bufToB64(new Uint8Array(ct)) };
+  });
+}
+function aesDecrypt(key, blob){
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBuf(blob.iv) }, key, b64ToBuf(blob.ct))
+    .then(function(pt){ return new TextDecoder().decode(new Uint8Array(pt)); });
+}
+
+/* --- 保险箱读写 --- */
+function loadVault(){
+  return kvGet(VAULT_KEY).then(function(p){
+    return (p && p.v === 2 && p.salt && p.ver && p.data) ? p : null;
+  }).catch(function(){ return null; });
+}
+function openVault(pack, pass, extractable){
+  return deriveKey(pass, b64ToBuf(pack.salt), pack.iter || PBKDF2_ITER, extractable).then(function(key){
+    return aesDecrypt(key, pack.ver).then(function(mark){
+      if(mark !== VAULT_VER) throw new Error('bad-mark');
+      return aesDecrypt(key, pack.data).then(function(json){
+        vault.key = key;
+        vault.pack = pack;
+        return JSON.parse(json);
+      });
+    });
+  });
+}
+function createVault(pass, data, kid){
+  var salt = crypto.getRandomValues(new Uint8Array(SALT_LEN));
+  var pack = {
+    v: 2, iter: PBKDF2_ITER, salt: bufToB64(salt),
+    kid: kid || uid(), createdAt: new Date().toISOString()
+  };
+  return deriveKey(pass, salt, PBKDF2_ITER, true).then(function(key){
+    return aesEncrypt(key, VAULT_VER).then(function(ver){
+      return aesEncrypt(key, JSON.stringify(data)).then(function(body){
+        pack.ver = ver; pack.data = body;
+        vault.key = key; vault.pack = pack;
+        return pack;
+      });
+    });
+  });
+}
+function writeVault(data){
+  if(!vault.key || !vault.pack) return Promise.reject(new Error('locked'));
+  var pack = vault.pack;
+  return aesEncrypt(vault.key, JSON.stringify(data)).then(function(body){
+    pack.data = body;
+    pack.updatedAt = new Date().toISOString();
+    return kvSet(VAULT_KEY, pack);
+  });
+}
+/* --- 旧版明文数据迁移 --- */
+function loadPlainLegacy(){
+  return kvGet(LEGACY_KEY).then(function(s){
+    if(s && Array.isArray(s.persons)) return normalize(s);
+    return null;
+  }).catch(function(){ return null; }).then(function(found){
+    if(found) return found;
+    try{
+      var raw = localStorage.getItem(LEGACY_LS_KEY);
+      if(raw) return normalize(JSON.parse(raw));
+    }catch(e){}
+    return null;
+  });
+}
+function dropPlainLegacy(){
+  try{ localStorage.removeItem(LEGACY_LS_KEY); }catch(e){}
+  return kvDel(LEGACY_KEY).catch(function(){});
+}
+
+var saveTimer = null;
+function setSaveState(s){
+  var dot = $('#saveDot'), txt = $('#saveText');
+  if(!dot) return;
+  dot.setAttribute('data-s', s);
+  txt.textContent = s === 'saving' ? '保存中' : (s === 'failed' ? '保存失败' : (s === 'memory' ? '已存本机' : '已保存'));
+}
+function persist(){
+  clearTimeout(saveTimer);
+  setSaveState('saving');
+  saveTimer = setTimeout(function(){
+    if(!vault.key || !vault.pack){
+      setSaveState('failed');
+      toast('当前未解锁，无法保存：请先以维护人身份登录');
+      return;
+    }
+    writeVault(state).then(function(){
+      setSaveState('saved');
+    }).catch(function(err){
+      setSaveState('failed');
+      toast('自动保存失败，请点“导出备份”保存文件');
+    });
+  }, 350);
+}
+
+/* ===================== 维护权限：口令派生密钥，口令与哈希均不落盘 ===================== */
+var REMEMBER_FLAG = 'ft_editor';      /* 本机记住解锁 */
+var KEY_CACHE = 'ft_key_cache';       /* 记住时缓存的派生长钥 */
+var DEFAULT_PASS = 'zhangpu2026';     /* 初始口令：仅用于首次初始化，改过口令后即失效 */
+var auth = { editing: false, locked: false };
+
+function canEdit(){ return auth.editing && !auth.locked; }
+function cryptoReady(){ return !!(window.crypto && window.crypto.subtle); }
+function rememberedOn(){
+  try{ return localStorage.getItem(REMEMBER_FLAG) === '1'; }catch(e){ return false; }
+}
+function setRememberFlag(on){
+  try{
+    if(on) localStorage.setItem(REMEMBER_FLAG, '1');
+    else localStorage.removeItem(REMEMBER_FLAG);
+    sessionStorage.removeItem(REMEMBER_FLAG);
+  }catch(e){}
+}
+function cacheKey(pack){
+  if(!vault.key || !pack) return Promise.resolve();
+  return crypto.subtle.exportKey('raw', vault.key).then(function(raw){
+    try{ localStorage.setItem(KEY_CACHE, JSON.stringify({ kid: pack.kid, k: bufToB64(new Uint8Array(raw)) })); }catch(e){}
+  }).catch(function(){});
+}
+function clearKeyCache(){ try{ localStorage.removeItem(KEY_CACHE); }catch(e){} }
+function tryCachedKey(pack){
+  var raw = null;
+  try{ raw = localStorage.getItem(KEY_CACHE); }catch(e){}
+  if(!raw) return Promise.resolve(false);
+  var obj = null;
+  try{ obj = JSON.parse(raw); }catch(e){ return Promise.resolve(false); }
+  if(!obj || !obj.k || obj.kid !== pack.kid) return Promise.resolve(false);
+  return crypto.subtle.importKey('raw', b64ToBuf(obj.k), { name: 'AES-GCM' }, false, ['decrypt'])
+    .then(function(key){
+      return aesDecrypt(key, pack.ver).then(function(mark){
+        if(mark !== VAULT_VER) throw new Error('bad');
+        return aesDecrypt(key, pack.data).then(function(json){
+          vault.key = key; vault.pack = pack;
+          return JSON.parse(json);
+        });
+      });
+    }).catch(function(){ return false; });
+}
+function readSeed(){
+  var el = document.getElementById('seedData');
+  if(!el) return null;
+  try{
+    var s = JSON.parse(el.textContent);
+    if(s && s.readOnly === true && s.data && Array.isArray(s.data.persons) && s.data.persons.length) return s;
+  }catch(e){ return null; }
+  return null;
+}
+function renderGate(msg){
+  state = normalize({ familyName: (state && state.familyName) || '家族族谱', persons: [] });
+  ui.expanded = {}; ui.selectedId = null;
+  auth.editing = false;
+  applyMode();
+  renderAll();
+  var root = $('#treeRoot');
+  if(root) root.innerHTML = '<div class="empty-hint">' + (msg || '本机族谱数据已加密保存<br>请点右上角「维护人登录」输入口令后解锁查看') + '</div>';
+}
+function applyMode(){
+  var editable = canEdit();
+  if(document.body) document.body.classList.toggle('role-editor', editable);
+  var show = function(sel, visible){ var el = $(sel); if(el) el.style.display = visible ? '' : 'none'; };
+  show('#btnLogin', !editable && !auth.locked);
+  var badge = $('#modeBadge');
+  if(badge){
+    badge.textContent = auth.locked ? '只读浏览版' : (editable ? '编辑模式 · 维护人' : '已加密 · 待解锁');
+    badge.className = 'mode-badge ' + (auth.locked ? 'is-lock' : (editable ? 'is-edit' : 'is-guest'));
+  }
+  var title = $('#heroTitle');
+  if(title) title.textContent = editable ? '一谱藏全家，随时增删' : (auth.locked ? '一谱藏全家，随手可阅' : '一谱藏全家，专人维护、家人共览');
+  var needKey = !!(vault.pack && !vault.key) && !auth.locked;
+  var lead = $('#heroLead');
+  if(lead) lead.textContent = editable
+    ? '当前为编辑模式：点击任意成员卡即可改姓名、生卒、简介，上传或删除照片；所有改动经加密后自动存进本机，也能导出成备份文件带走。'
+    : (auth.locked
+        ? '本页为只读分发版，收录了发布时的全部世系与影像资料；如需补充或更正，请联系族谱维护人。'
+        : (needKey
+            ? '本机族谱以加密方式保存，请点右上角「维护人登录」输入口令解锁后查看；家人请浏览维护人发出的只读分发版。'
+            : '族谱由维护人统一录入，家人打开即可查看完整世系与影像资料，页面上不提供任何修改入口。'));
+  if(ui.selectedId) renderDrawer();
+}
+function openAuthModal(){
+  if(auth.locked) return;
+  var m = $('#authModal'); if(!m) return;
+  $('#authPass').value = '';
+  m.classList.add('open');
+  m.setAttribute('aria-hidden', 'false');
+  setTimeout(function(){ try{ $('#authPass').focus(); }catch(e){} }, 60);
+}
+function submitAuth(){
+  if(auth.locked) return;
+  var pass = ($('#authPass').value || '').trim();
+  if(!pass){ toast('请输入维护口令'); return; }
+  if(!cryptoReady()){ toast('当前浏览器不支持加密存储，请改用 Chrome、Edge 或 Firefox 打开'); return; }
+  var btn = $('#authSubmit');
+  if(btn){ btn.disabled = true; btn.textContent = '正在校验…'; }
+  var remember = !!($('#authRemember') && $('#authRemember').checked);
+  unlockWithPass(pass, remember).then(function(ok){
+    if(ok){ $('#authPass').value = ''; closeModal('authModal'); toast('已解锁，可增删成员与资料'); }
+    else { toast('口令不正确，请联系族谱维护人'); }
+  }).catch(function(){
+    toast('解锁失败，请稍后再试');
+  }).then(function(){
+    if(btn){ btn.disabled = false; btn.textContent = '进入编辑模式'; }
+  });
+}
+function unlockWithPass(pass, remember){
+  return loadVault().then(function(pack){
+    if(pack){
+      return openVault(pack, pass, true).then(function(data){
+        if(remember) cacheKey(pack); else clearKeyCache();
+        setRememberFlag(remember);
+        return data;
+      }).catch(function(){ return null; });
+    }
+    if(pass !== DEFAULT_PASS) return null;
+    return loadPlainLegacy().then(function(old){
+      var base = old || normalize({ familyName: '家族族谱', persons: [] });
+      return createVault(pass, base).then(function(p){
+        if(remember) cacheKey(p); else clearKeyCache();
+        setRememberFlag(remember);
+        return base;
+      });
+    });
+  }).then(function(data){
+    if(!data) return false;
+    auth.editing = true;
+    auth.locked = false;
+    applyMode();
+    startWith(data, false);
+    dropPlainLegacy();
+    return true;
+  });
+}
+function exitEdit(){
+  auth.editing = false;
+  setRememberFlag(false);
+  clearKeyCache();
+  vault.key = null;
+  closeModal('setModal');
+  closeDrawer();
+  renderGate();
+  toast('已退出并锁定本机数据，如需查看请重新输入口令');
+}
+function openSettings(){
+  if(!canEdit()) return;
+  var m = $('#setModal'); if(!m) return;
+  $('#newPass').value = '';
+  $('#newPass2').value = '';
+  m.classList.add('open');
+  m.setAttribute('aria-hidden', 'false');
+}
+function saveNewPass(){
+  if(!canEdit()) return;
+  var a = ($('#newPass').value || '').trim(), b = ($('#newPass2').value || '').trim();
+  if(a.length < 8){ toast('新口令至少 8 位，建议字母与数字混排'); return; }
+  if(a === DEFAULT_PASS){ toast('请勿继续使用初始口令，换一个更安全的'); return; }
+  if(a !== b){ toast('两次输入的口令不一致'); return; }
+  var btn = $('#btnSavePass');
+  if(btn){ btn.disabled = true; btn.textContent = '正在重新加密…'; }
+  createVault(a, state).then(function(pack){
+    return kvSet(VAULT_KEY, pack);
+  }).then(function(){
+    clearKeyCache();
+    $('#newPass').value = ''; $('#newPass2').value = '';
+    toast('新口令已生效，本机数据已用新口令重新加密');
+  }).catch(function(){
+    toast('口令保存失败，请稍后再试');
+  }).then(function(){
+    if(btn){ btn.disabled = false; btn.textContent = '保存新口令'; }
+  });
+}
+function resetPass(){
+  if(!canEdit()) return;
+  if(!window.confirm('将把本机数据改用初始口令重新加密，安全性会明显下降。确定继续吗？')) return;
+  createVault(DEFAULT_PASS, state).then(function(pack){
+    return kvSet(VAULT_KEY, pack);
+  }).then(function(){
+    clearKeyCache();
+    toast('已改回初始口令，建议尽快重设');
+  }).catch(function(){ toast('操作失败，请稍后再试'); });
+}
+
+/* ===================== 只读浏览视图 ===================== */
+function infoRow(label, value){
+  var v = (value === 0 || value) ? esc(value) : '<em>未录</em>';
+  return '<div class="info-row"><span class="info-label">' + esc(label) + '</span><span class="info-value">' + v + '</span></div>';
+}
+function renderDrawerRead(p){
+  var parent = p.parentId ? findPerson(p.parentId) : null;
+  var sp = spousesOf(p.id);
+  var kids = childrenOf(p.id);
+  var pics = (p.avatar ? [p.avatar] : []).concat(p.photos || []);
+  var html = '';
+  html += '<div class="readonly-note mb-4">' + (auth.locked
+    ? '本页为只读分发版，收录发布时的族谱资料，仅供浏览。'
+    : '当前为只读浏览模式，族谱资料由维护人统一维护。') + '如发现信息有误，请联系族谱维护人更正。</div>';
+  html += '<div class="mb-4"><div class="field-label">影像（' + pics.length + ' 张）</div>';
+  if(pics.length){
+    html += '<div class="gallery">';
+    pics.forEach(function(src, i){
+      html += '<div class="gitem"><img src="' + src + '" alt="' + esc(p.name) + ' 的影像' + (i + 1) + '" data-zoom="' + i + '"></div>';
+    });
+    html += '</div>';
+  } else {
+    html += '<div class="text-[14px] text-[var(--ink-soft)]">暂无影像资料</div>';
+  }
+  html += '</div>';
+  html += '<div class="mb-4">';
+  html += infoRow('姓名', p.name);
+  html += infoRow('性别', p.gender === 'female' ? '女' : '男');
+  html += infoRow('世代', '第' + genOf(p) + ' 代');
+  html += infoRow('字号称谓', p.title);
+  html += infoRow('生卒', lifeText(p));
+  html += infoRow('父母', parent ? parent.name : '');
+  html += '<div class="info-row"><span class="info-label">配偶</span><span class="info-value">' + (sp.length ? sp.map(function(s){ return '<button class="sp-link' + (s.gender === 'female' ? ' sp-f' : '') + '" type="button" data-open="' + s.id + '" title="查看配偶资料">' + esc(s.name) + '</button>'; }).join(' ') : '<em>未录</em>') + '</span></div>';
+  html += infoRow('生平简介', p.bio);
+  html += '</div>';
+  html += '<div class="mb-3"><button class="tbtn" type="button" data-locate="' + p.id + '">在族谱树中定位</button></div>';
+  html += '<div class="relation-block mb-3"><div class="text-[15px] font-bold mb-2">子女（' + kids.length + '）</div>';
+  html += kids.length
+    ? kids.map(function(k){ return '<button class="pick-row" type="button" data-open="' + k.id + '">' + esc(k.name) + '<span class="text-[13px] text-[var(--ink-soft)] ml-auto">' + esc(lifeText(k)) + '</span></button>'; }).join('')
+    : '<div class="text-[14px] text-[var(--ink-soft)]">暂无子女记录</div>';
+  html += '</div>';
+  $('#drawerBody').innerHTML = html;
+  $$('[data-zoom]', $('#drawerBody')).forEach(function(el){
+    el.onclick = function(){
+      var i = Number(el.getAttribute('data-zoom'));
+      openLightbox(pics[i], p.name + ' 的影像 ' + (i + 1));
+    };
+  });
+}
+
+/* ===================== 只读分发版生成 ===================== */
+function buildReadonlyHtml(){
+  var clone = document.documentElement.cloneNode(true);
+  var treeEl = clone.querySelector('#treeRoot');
+  if(treeEl) treeEl.innerHTML = '<div class="empty-hint">正在载入家族数据…</div>';
+  ['listGrid', 'genTable', 'drawerBody', 'pickList', 'relSugA', 'relSugB', 'relResult', 'relPickedA', 'relPickedB'].forEach(function(id){
+    var el = clone.querySelector('#' + id);
+    if(el) el.innerHTML = '';
+  });
+  ['relA', 'relB'].forEach(function(id){
+    var el = clone.querySelector('#' + id);
+    if(el){ el.setAttribute('value', ''); el.removeAttribute('value'); }
+  });
+  var focusStage = clone.querySelector('#treeStage');
+  if(focusStage) focusStage.classList.remove('is-focus');
+  var ava = clone.querySelector('#drawerAvatar');
+  if(ava){ ava.className = 'avatar'; ava.removeAttribute('style'); ava.textContent = '?'; }
+  var lb = clone.querySelector('#lightboxImg');
+  if(lb) lb.removeAttribute('src');
+  ['drawer', 'modal', 'pickModal', 'authModal', 'setModal', 'lightbox'].forEach(function(id){
+    var el = clone.querySelector('#' + id);
+    if(el){ el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
+  });
+  var body = clone.querySelector('body');
+  if(body) body.classList.remove('drawer-open', 'role-editor', 'role-locked');
+  var ttl = clone.querySelector('title');
+  if(ttl) ttl.textContent = (state.familyName || '家族族谱') + ' · 只读浏览版';
+  var payload = JSON.stringify({
+    app: 'family-tree-web-readonly', readOnly: true, version: 1,
+    exportedAt: new Date().toISOString(),
+    data: { familyName: state.familyName, persons: state.persons }
+  }).replace(/</g, '\\u003c');
+  var seed = document.createElement('script');
+  seed.id = 'seedData';
+  seed.setAttribute('type', 'application/json');
+  seed.textContent = payload;
+  (body || clone).appendChild(seed);
+  return '<!DOCTYPE html>\n' + clone.outerHTML;
+}
+function downloadReadonly(){
+  if(!canEdit()) return;
+  try{
+    var html = buildReadonlyHtml();
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = (state.familyName || '家族族谱') + '-只读版.html';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 600);
+    toast('只读分发版已生成，可发给家人浏览');
+  }catch(e){
+    toast('生成只读版失败，请稍后再试');
+  }
+}
+
+/* ===================== 关系查询 ===================== */
+function findPerson(id){ return state.persons.filter(function(p){ return p.id === id; })[0] || null; }
+function childrenOf(id){ return state.persons.filter(function(p){ return p.parentId === id; }); }
+function spousesOf(id){
+  var p = findPerson(id); if(!p) return [];
+  return p.spouseIds.map(findPerson).filter(Boolean);
+}
+function isSpouseOnly(p){
+  if(p.parentId) return false;
+  return state.persons.some(function(o){ return o.id !== p.id && o.spouseIds.indexOf(p.id) >= 0; });
+}
+/* 同辈（同一父下的兄弟姐妹；无父时为各支系根）按当前录入顺序排成的数组 */
+function siblingsOrdered(p){
+  if(p.parentId) return state.persons.filter(function(x){ return x.parentId === p.parentId && !isSpouseOnly(x); });
+  return state.persons.filter(function(x){ return !x.parentId && !isSpouseOnly(x); });
+}
+/* 把成员与相邻的同辈对调位置；dir 为 -1 前移、1 后移 */
+function moveSibling(id, dir){
+  if(!canEdit()){ toast('当前为只读浏览，修改请联系族谱维护人'); return; }
+  var p = findPerson(id); if(!p) return;
+  var list = siblingsOrdered(p);
+  var i = -1;
+  for(var k = 0; k < list.length; k++){ if(list[k].id === id){ i = k; break; } }
+  if(i < 0) return;
+  var j = i + dir;
+  if(j < 0 || j >= list.length){ toast(dir < 0 ? '该成员已是同一世中的第一位' : '该成员已是同一世中的最后一位'); return; }
+  var a = list[i], b = list[j];
+  var ia = state.persons.indexOf(a), ib = state.persons.indexOf(b);
+  if(ia < 0 || ib < 0) return;
+  state.persons[ia] = b;
+  state.persons[ib] = a;
+  persist();
+  renderAll();
+  var now = siblingsOrdered(p);
+  toast('已把「' + p.name + '」调到同一世第 ' + (now.indexOf(p) + 1) + ' 位（共 ' + now.length + ' 位）');
+}
+function genOf(p, seen){
+  seen = seen || {};
+  if(!p || seen[p.id]) return 1;
+  seen[p.id] = true;
+  if(p.parentId){ var par = findPerson(p.parentId); if(par) return genOf(par, seen) + 1; }
+  var partner = state.persons.filter(function(o){ return o.id !== p.id && o.spouseIds.indexOf(p.id) >= 0; })[0];
+  if(partner) return genOf(partner, seen);
+  return 1;
+}
+function photoCount(p){ return (p.photos ? p.photos.length : 0) + (p.avatar ? 1 : 0); }
+function lifeText(p){
+  var b = p.birth ? p.birth : '?';
+  if(p.death) return b + ' — ' + p.death;
+  return p.birth ? b + ' — 在世' : '生卒未录';
+}
+function avatarHtml(p, cls){
+  var c = 'avatar' + (p.gender === 'female' ? ' f' : '') + (cls ? ' ' + cls : '');
+  if(p.avatar) return '<div class="' + c + '"><img src="' + p.avatar + '" alt="' + esc(p.name) + ' 的照片"></div>';
+  return '<div class="' + c + '">' + esc(p.name.slice(0, 1)) + '</div>';
+}
+
+/* ===================== 顶部与 KPI ===================== */
+function renderHeader(){
+  $('#hdrFamily').textContent = state.familyName || '家族族谱';
+  var total = state.persons.length;
+  var gens = 1;
+  state.persons.forEach(function(p){ gens = Math.max(gens, genOf(p)); });
+  var alive = state.persons.filter(function(p){ return !p.death; }).length;
+  var imgs = state.persons.reduce(function(a, p){ return a + photoCount(p); }, 0);
+  $('#kpiTotal').innerHTML = total + '<small>人</small>';
+  $('#kpiGen').innerHTML = gens + '<small>代</small>';
+  $('#kpiAlive').innerHTML = alive + '<small>人</small>';
+  $('#kpiPhoto').innerHTML = imgs + '<small>张</small>';
+}
+
+/* ===================== 族谱树 ===================== */
+function matchPerson(p, q){
+  if(!q) return true;
+  return (p.name + ' ' + p.title + ' ' + p.bio + ' ' + p.birth + ' ' + p.death).toLowerCase().indexOf(q) >= 0;
+}
+function nodeHtml(p, q, level){
+  var kids = childrenOf(p.id);
+  var sp = spousesOf(p.id);
+  var expanded = q ? true : (ui.expanded[p.id] !== false);
+  var isMatch = q ? matchPerson(p, q) : false;
+  var cls = 'tnode-card' + (q ? (isMatch ? ' is-match' : ' is-dim') : '');
+  var toggleBtn = kids.length
+    ? '<button class="toggle" type="button" data-toggle="' + p.id + '" aria-expanded="' + (expanded ? 'true' : 'false') + '" aria-label="收起或展开' + esc(p.name) + '的后代">' + (expanded ? '−' : '+') + '</button>'
+    : '<span class="toggle" aria-hidden="true" style="visibility:hidden">·</span>';
+  var html = '<div class="tnode' + (expanded ? '' : ' collapsed') + '" data-node="' + p.id + '">';
+  html += '<div class="tnode-row">' + toggleBtn;
+  html += '<div class="' + cls + '" role="button" tabindex="0" data-open="' + p.id + '">' + avatarHtml(p);
+  html += '<div class="tnode-main">';
+  html += '<div class="tnode-name">' + esc(p.name);
+  html += '<span class="badge ' + (p.gender === 'female' ? 'f' : 'm') + '">' + (p.gender === 'female' ? '女' : '男') + '</span>';
+  html += '<span class="badge gold">第' + genOf(p) + '代</span>';
+  if(p.title) html += '<span class="text-[13px] font-normal text-[var(--ink-soft)]">' + esc(p.title) + '</span>';
+  html += '</div>';
+  html += '<div class="tnode-meta">' + esc(lifeText(p)) + ' · 子女 ' + kids.length + ' 人</div>';
+  if(sp.length){
+    var spTag = p.gender === 'female' ? '夫' : '配';
+    html += '<div class="tnode-spouse"><span class="sp-tag">' + spTag + '</span>';
+    html += sp.map(function(s){
+      return '<button class="sp-link' + (s.gender === 'female' ? ' sp-f' : '') + '" type="button" data-open="' + s.id + '" title="查看或编辑配偶资料">' + esc(s.name) + '</button>';
+    }).join('');
+    html += '</div>';
+  }
+  html += '</div>';
+  html += '<div class="tnode-side">';
+  if(canEdit()){
+    var sib = siblingsOrdered(p), si = sib.indexOf(p);
+    html += '<span class="move-ctrl">' +
+      '<button class="move-btn" type="button" data-move="' + p.id + '" data-dir="-1"' + (si <= 0 ? ' disabled' : '') + ' title="与相邻的同辈对调，向前" aria-label="把' + esc(p.name) + '在同辈中前移">◀</button>' +
+      '<button class="move-btn" type="button" data-move="' + p.id + '" data-dir="1"' + (si >= sib.length - 1 ? ' disabled' : '') + ' title="与相邻的同辈对调，向后" aria-label="把' + esc(p.name) + '在同辈中后移">▶</button>' +
+      '</span>';
+  }
+  if(photoCount(p)) html += '<span class="chip">🖼 ' + photoCount(p) + '</span>';
+  html += '<span class="chip">' + (canEdit() ? '编辑' : '查看') + '</span>';
+  html += '</div></div></div>';
+  if(kids.length){
+    html += '<div class="tnode-children">' + kids.map(function(k){ return nodeHtml(k, q, level + 1); }).join('') + '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+function renderTree(){
+  var q = ui.query.trim().toLowerCase();
+  var roots = state.persons.filter(function(p){
+    return (!p.parentId || !findPerson(p.parentId)) && !isSpouseOnly(p);
+  });
+  if(!roots.length) roots = state.persons.slice(0, 1);
+  var el = $('#treeRoot');
+  if(!state.persons.length){
+    el.innerHTML = '<div class="empty-hint">还没有成员，点击顶栏“新增成员”开始建立族谱</div>';
+    return;
+  }
+  el.innerHTML = roots.map(function(p){ return nodeHtml(p, q, 1); }).join('');
+  $('#treeHint').textContent = q
+    ? '高亮显示与“' + ui.query.trim() + '”匹配的成员，已自动滚动到第一位'
+    : (canEdit() ? '点击卡片编辑资料，点击左侧圆点收起或展开分支；卡片右侧 ◀ ▶ 可调整同一世的先后顺序' : '点击卡片查看资料，点击左侧圆点收起或展开分支');
+  if(q) scheduleLocateFirstMatch();
+}
+function renderList(){
+  var q = ui.query.trim().toLowerCase();
+  var arr = state.persons.slice().sort(function(a, b){ return genOf(a) - genOf(b); });
+  if(q) arr = arr.filter(function(p){ return matchPerson(p, q); });
+  var el = $('#listGrid');
+  if(!arr.length){
+    el.innerHTML = '<div class="empty-hint" style="grid-column:1/-1">没有匹配的成员，换个关键词试试</div>';
+    return;
+  }
+  el.innerHTML = arr.map(function(p){
+    var kids = childrenOf(p.id).length;
+    return '<div class="pcard" role="button" tabindex="0" data-open="' + p.id + '">' + avatarHtml(p) +
+      '<div class="min-w-0">' +
+      '<div class="pcard-name">' + esc(p.name) + '<span class="badge ' + (p.gender === 'female' ? 'f' : 'm') + '">' + (p.gender === 'female' ? '女' : '男') + '</span></div>' +
+      '<div class="pcard-meta">' + esc(lifeText(p)) + '</div>' +
+      '<div class="pcard-meta">第' + genOf(p) + '代 · 子女 ' + kids + ' 人 · 影像 ' + photoCount(p) + ' 张</div>' +
+      '</div></div>';
+  }).join('');
+}
+
+/* ===================== 统计 ===================== */
+var charts = {};
+function renderStats(){
+  var gens = {};
+  state.persons.forEach(function(p){ var g = genOf(p); gens[g] = (gens[g] || 0) + 1; });
+  var genKeys = Object.keys(gens).map(Number).sort(function(a, b){ return a - b; });
+  var genVals = genKeys.map(function(g){ return gens[g]; });
+  var male = state.persons.filter(function(p){ return p.gender !== 'female'; }).length;
+  var female = state.persons.length - male;
+  var alive = state.persons.filter(function(p){ return !p.death; }).length;
+  if(!window.echarts) return;
+  if(!charts.gen) charts.gen = echarts.init($('#chartGen'));
+  if(!charts.gender) charts.gender = echarts.init($('#chartGender'));
+  if(!charts.life) charts.life = echarts.init($('#chartLife'));
+  charts.gen.setOption({
+    grid: { left: 40, right: 14, top: 26, bottom: 34 },
+    tooltip: { trigger: 'axis' },
+    xAxis: { type: 'category', data: genKeys.map(function(g){ return '第' + g + '代'; }),
+      axisLine: { lineStyle: { color: '#ded3c2' } }, axisLabel: { color: '#5a5148', fontSize: 12 } },
+    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { color: '#efe7da' } }, axisLabel: { color: '#5a5148', fontSize: 12 } },
+    series: [{ type: 'bar', data: genVals, barWidth: '46%',
+      itemStyle: { borderRadius: [6, 6, 0, 0], color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#b5342b' }, { offset: 1, color: '#d98b6a' }]) },
+      label: { show: true, position: 'top', color: '#241f1a', fontSize: 12 } }]
+  });
+  charts.gender.setOption({
+    tooltip: { trigger: 'item' },
+    legend: { bottom: 0, textStyle: { color: '#5a5148', fontSize: 12 } },
+    series: [{ type: 'pie', radius: ['44%', '68%'], center: ['50%', '44%'],
+      data: [{ value: male, name: '男', itemStyle: { color: '#2f4858' } },
+             { value: female, name: '女', itemStyle: { color: '#b5342b' } }],
+      label: { color: '#241f1a', fontSize: 12, formatter: '{b} {c}' } }]
+  });
+  charts.life.setOption({
+    tooltip: { trigger: 'item' },
+    legend: { bottom: 0, textStyle: { color: '#5a5148', fontSize: 12 } },
+    series: [{ type: 'pie', radius: ['44%', '68%'], center: ['50%', '44%'],
+      data: [{ value: alive, name: '在世', itemStyle: { color: '#c9a24a' } },
+             { value: state.persons.length - alive, name: '已故', itemStyle: { color: '#7d7468' } }],
+      label: { color: '#241f1a', fontSize: 12, formatter: '{b} {c}' } }]
+  });
+  charts.gen.resize(); charts.gender.resize(); charts.life.resize();
+
+  $('#genTable').innerHTML = genKeys.map(function(g){
+    var list = state.persons.filter(function(p){ return genOf(p) === g; });
+    var aliveN = list.filter(function(p){ return !p.death; }).length;
+    return '<tr>' +
+      '<td style="padding:8px 10px; border-bottom:1px solid var(--line);">第 ' + g + ' 代</td>' +
+      '<td style="padding:8px 10px; border-bottom:1px solid var(--line);">' + list.map(function(p){ return esc(p.name); }).join('、') + '</td>' +
+      '<td style="padding:8px 10px; border-bottom:1px solid var(--line);">' + list.length + '</td>' +
+      '<td style="padding:8px 10px; border-bottom:1px solid var(--line);">' + aliveN + '</td>' +
+      '</tr>';
+  }).join('');
+}
+
+/* ===================== 视图切换 ===================== */
+function setView(v){
+  ui.view = v;
+  var tabs = [['tree', '#tabTree', '#viewTree'], ['list', '#tabList', '#viewList'], ['stats', '#tabStats', '#viewStats'], ['rel', '#tabRel', '#viewRel']];
+  tabs.forEach(function(t){
+    var on = t[0] === v;
+    $(t[1]).setAttribute('aria-selected', on ? 'true' : 'false');
+    $(t[2]).hidden = !on;
+  });
+  if(v !== 'tree') toggleFocus(false);
+  if(v === 'tree'){ renderTree(); applyZoom(); }
+  if(v === 'list') renderList();
+  if(v === 'stats') requestAnimationFrame(function(){ renderStats(); });
+  if(v === 'rel') renderRel();
+}
+function renderAll(){
+  renderHeader();
+  if(ui.view === 'tree') renderTree();
+  if(ui.view === 'list') renderList();
+  if(ui.view === 'stats') requestAnimationFrame(function(){ renderStats(); });
+  if(ui.selectedId) renderDrawer();
+}
+
+/* ===================== 详情抽屉 ===================== */
+function openDrawer(id){
+  var p = findPerson(id); if(!p) return;
+  ui.selectedId = id;
+  renderDrawer();
+  document.body.classList.add('drawer-open');
+  $('#drawer').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden', 'false');
+}
+function closeDrawer(){
+  document.body.classList.remove('drawer-open');
+  $('#drawer').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden', 'true');
+  ui.selectedId = null;
+}
+function renderDrawer(){
+  var p = findPerson(ui.selectedId);
+  if(!p){ closeDrawer(); return; }
+  $('#drawerAvatar').outerHTML = avatarHtml(p, '').replace('class="avatar', 'id="drawerAvatar" class="avatar');
+  $('#drawerName').textContent = p.name;
+  $('#drawerSub').textContent = '第' + genOf(p) + '代 · ' + lifeText(p);
+  if(!canEdit()){ renderDrawerRead(p); return; }
+
+  var parent = p.parentId ? findPerson(p.parentId) : null;
+  var parentOpts = '<option value="">无（作为支系根）</option>' + state.persons.filter(function(o){ return o.id !== p.id; }).map(function(o){
+    return '<option value="' + o.id + '"' + (p.parentId === o.id ? ' selected' : '') + '>' + esc(o.name) + '（第' + genOf(o) + '代）</option>';
+  }).join('');
+
+  var sp = spousesOf(p.id);
+  var kids = childrenOf(p.id);
+
+  var html = '';
+  html += '<div class="mb-4">';
+  html += '<div class="field-label">头像</div>';
+  html += '<div class="flex items-center gap-3">';
+  html += '<div style="width:64px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--line);flex:0 0 auto;">' +
+          (p.avatar ? '<img src="' + p.avatar + '" alt="' + esc(p.name) + '的头像" style="width:100%;height:100%;object-fit:cover;display:block">' : '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:rgba(181,52,43,.08);color:var(--red-dark);font-weight:700">无</div>') + '</div>';
+  html += '<div class="flex gap-2 flex-wrap"><button class="mini-btn" type="button" id="btnSetAvatar">上传头像</button>';
+  if(p.avatar) html += '<button class="mini-btn" type="button" id="btnDelAvatar">删除头像</button>';
+  html += '</div></div></div>';
+
+  html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">';
+  html += '<div><label class="field-label" for="dName">姓名</label><input class="input" id="dName" value="' + esc(p.name) + '"></div>';
+  html += '<div><label class="field-label" for="dTitle">字号 / 称谓</label><input class="input" id="dTitle" value="' + esc(p.title) + '"></div>';
+  html += '</div>';
+  html += '<div class="mb-3"><label class="field-label">性别</label><div class="seg">' +
+    '<label><input type="radio" name="dGender" value="male"' + (p.gender !== 'female' ? ' checked' : '') + '><span>男</span></label>' +
+    '<label><input type="radio" name="dGender" value="female"' + (p.gender === 'female' ? ' checked' : '') + '><span>女</span></label>' +
+    '</div></div>';
+  html += '<div class="grid grid-cols-2 gap-3 mb-3">';
+  html += '<div><label class="field-label" for="dBirth">出生年</label><input class="input" id="dBirth" value="' + esc(p.birth) + '"></div>';
+  html += '<div><label class="field-label" for="dDeath">去世年（在世留空）</label><input class="input" id="dDeath" value="' + esc(p.death) + '"></div>';
+  html += '</div>';
+  html += '<div class="mb-3"><label class="field-label" for="dParent">挂靠到（父母）</label><select class="select" id="dParent">' + parentOpts + '</select></div>';
+  html += '<div class="mb-4"><label class="field-label" for="dBio">生平简介</label><textarea class="input" id="dBio">' + esc(p.bio) + '</textarea></div>';
+
+  html += '<div class="relation-block mb-3">';
+  html += '<div class="flex items-center justify-between gap-2 mb-2"><div class="text-[15px] font-bold">配偶</div><button class="mini-btn" type="button" id="btnAddSpouse">＋ 添加配偶</button></div>';
+  html += sp.length ? sp.map(function(s){ return '<span class="chip" style="margin:0 6px 6px 0">' + esc(s.name) + ' <button class="mini-btn" type="button" data-unspouse="' + s.id + '" style="padding:1px 6px;margin-left:4px">移除</button></span>'; }).join('') : '<div class="text-[14px] text-[var(--ink-soft)]">暂无配偶记录</div>';
+  html += '</div>';
+
+  html += '<div class="relation-block mb-3">';
+  html += '<div class="flex items-center justify-between gap-2 mb-2"><div class="text-[15px] font-bold">子女（' + kids.length + '）</div><button class="mini-btn" type="button" id="btnAddChild">＋ 添加子女</button></div>';
+  html += kids.length ? kids.map(function(k){ return '<button class="pick-row" type="button" data-open="' + k.id + '">' + esc(k.name) + '<span class="text-[13px] text-[var(--ink-soft)] ml-auto">' + esc(lifeText(k)) + '</span></button>'; }).join('') : '<div class="text-[14px] text-[var(--ink-soft)]">暂无子女记录</div>';
+  html += '</div>';
+
+  var sibList = siblingsOrdered(p), sibIdx = sibList.indexOf(p);
+  html += '<div class="relation-block mb-3">';
+  html += '<div class="text-[15px] font-bold mb-1">世系顺序</div>';
+  html += '<div class="text-[14px] text-[var(--ink-soft)] mb-2">现为同一世（同父兄弟姐妹）中的第 ' + (sibIdx + 1) + ' 位，共 ' + sibList.length + ' 位。同一代的左右排布由各层父辈的顺序逐级决定，逐级调好长幼后，整代即按新顺序排列。</div>';
+  html += '<div class="flex gap-2 flex-wrap">';
+  html += '<button class="mini-btn" type="button" data-move="' + p.id + '" data-dir="-1"' + (sibIdx <= 0 ? ' disabled' : '') + '>← 与上一位对调</button>';
+  html += '<button class="mini-btn" type="button" data-move="' + p.id + '" data-dir="1"' + (sibIdx >= sibList.length - 1 ? ' disabled' : '') + '>与下一位对调 →</button>';
+  html += '</div></div>';
+
+  html += '<div class="mb-4">';
+  html += '<div class="flex items-center justify-between gap-2 mb-2"><div class="text-[15px] font-bold">相册（' + p.photos.length + ' 张）</div><button class="mini-btn" type="button" id="btnAddPhoto">＋ 添加照片</button></div>';
+  html += '<div class="gallery">';
+  p.photos.forEach(function(src, i){
+    html += '<div class="gitem"><img src="' + src + '" alt="' + esc(p.name) + '的照片' + (i + 1) + '" data-zoom="' + i + '">' +
+      '<div class="gops"><button type="button" data-main="' + i + '">设为主图</button><button type="button" data-delphoto="' + i + '">删除</button></div></div>';
+  });
+  html += '<div class="upload-tile" id="tileAdd">＋<span>添加照片</span></div>';
+  html += '</div></div>';
+
+  html += '<div class="relation-block mb-3" id="deleteZone" style="display:none">';
+  html += '<div class="text-[15px] font-bold mb-1">确认删除「' + esc(p.name) + '」？</div>';
+  html += '<div class="text-[14px] text-[var(--ink-soft)] mb-2">请选择处理方式，操作不可撤销。</div>';
+  html += '<div class="flex gap-2 flex-wrap"><button class="danger-btn" type="button" id="btnDelPromote">仅删除本人（子女上移）</button><button class="danger-btn" type="button" id="btnDelSubtree">连同后代整支删除</button><button class="mini-btn" type="button" id="btnDelCancel">取消</button></div>';
+  html += '</div>';
+
+  html += '<div class="mb-3"><button class="mini-btn" type="button" data-locate="' + p.id + '">在族谱树中定位</button></div>';
+  html += '<div class="flex gap-2 flex-wrap pb-6">';
+  html += '<button class="tbtn-primary" type="button" id="btnSave">保存修改</button>';
+  html += '<button class="tbtn" type="button" id="btnReset">还原</button>';
+  html += '<button class="danger-btn" type="button" id="btnDelete">删除该成员</button>';
+  html += '</div>';
+  $('#drawerBody').innerHTML = html;
+  bindDrawer(p);
+}
+
+function bindDrawer(p){
+  var ava = $('#btnSetAvatar');
+  if(ava) ava.onclick = function(){ pickImage(false, function(dataUrl){
+    p.avatar = dataUrl; persist(); renderAll(); renderDrawer(); toast('头像已更新');
+  }); };
+  var delAva = $('#btnDelAvatar');
+  if(delAva) delAva.onclick = function(){ p.avatar = null; persist(); renderAll(); renderDrawer(); toast('头像已删除'); };
+  var addPhoto = $('#btnAddPhoto');
+  if(addPhoto) addPhoto.onclick = function(){ pickImage(true, function(list){
+    var arr = Array.isArray(list) ? list : [list];
+    p.photos = p.photos.concat(arr);
+    persist(); renderAll(); renderDrawer(); toast('已添加 ' + arr.length + ' 张照片');
+  }); };
+  var tile = $('#tileAdd');
+  if(tile) tile.onclick = function(){ pickImage(true, function(list){
+    var arr = Array.isArray(list) ? list : [list];
+    p.photos = p.photos.concat(arr);
+    persist(); renderAll(); renderDrawer(); toast('已添加 ' + arr.length + ' 张照片');
+  }); };
+  $$('[data-delphoto]', $('#drawerBody')).forEach(function(b){
+    b.onclick = function(ev){
+      ev.stopPropagation();
+      var i = Number(b.getAttribute('data-delphoto'));
+      p.photos.splice(i, 1);
+      persist(); renderAll(); renderDrawer(); toast('照片已删除');
+    };
+  });
+  $$('[data-main]', $('#drawerBody')).forEach(function(b){
+    b.onclick = function(ev){
+      ev.stopPropagation();
+      var i = Number(b.getAttribute('data-main'));
+      p.avatar = p.photos[i];
+      p.photos.splice(i, 1);
+      persist(); renderAll(); renderDrawer(); toast('已设为主图');
+    };
+  });
+  $$('[data-zoom]', $('#drawerBody')).forEach(function(img){
+    img.onclick = function(){ openLightbox(img.getAttribute('src'), p.name + ' 的照片'); };
+  });
+  $$('[data-unspouse]', $('#drawerBody')).forEach(function(b){
+    b.onclick = function(){
+      var sid = b.getAttribute('data-unspouse');
+      p.spouseIds = p.spouseIds.filter(function(x){ return x !== sid; });
+      var sp = findPerson(sid); if(sp) sp.spouseIds = sp.spouseIds.filter(function(x){ return x !== p.id; });
+      persist(); renderAll(); renderDrawer(); toast('已解除配偶关系');
+    };
+  });
+  var addSp = $('#btnAddSpouse');
+  if(addSp) addSp.onclick = function(){ openSpouseModal(p.id); };
+  var addCh = $('#btnAddChild');
+  if(addCh) addCh.onclick = function(){ openAddModal(p.id); };
+  var save = $('#btnSave');
+  if(save) save.onclick = function(){
+    var name = $('#dName').value.trim();
+    if(!name){ toast('姓名不能为空'); return; }
+    var gEl = document.querySelector('input[name="dGender"]:checked');
+    p.name = name;
+    p.gender = (gEl && gEl.value === 'female') ? 'female' : 'male';
+    p.title = $('#dTitle').value.trim();
+    p.birth = $('#dBirth').value.trim();
+    p.death = $('#dDeath').value.trim();
+    p.bio = $('#dBio').value.trim();
+    var newParent = $('#dParent').value || null;
+    if(newParent === p.id) newParent = null;
+    p.parentId = newParent;
+    persist(); renderAll(); toast('已保存「' + p.name + '」的资料');
+  };
+  var reset = $('#btnReset');
+  if(reset) reset.onclick = function(){ renderDrawer(); toast('已还原为保存前的状态'); };
+  var del = $('#btnDelete');
+  if(del) del.onclick = function(){ $('#deleteZone').style.display = 'block'; };
+  var delCancel = $('#btnDelCancel');
+  if(delCancel) delCancel.onclick = function(){ $('#deleteZone').style.display = 'none'; };
+  var delPro = $('#btnDelPromote');
+  if(delPro) delPro.onclick = function(){ removePerson(p.id, false); };
+  var delSub = $('#btnDelSubtree');
+  if(delSub) delSub.onclick = function(){ removePerson(p.id, true); };
+}
+
+function removePerson(id, withSubtree){
+  var p = findPerson(id); if(!p) return;
+  var ids = [id];
+  if(withSubtree){
+    (function collect(pid){
+      childrenOf(pid).forEach(function(c){ ids.push(c.id); collect(c.id); });
+    })(id);
+  } else {
+    childrenOf(id).forEach(function(k){ k.parentId = p.parentId || null; });
+  }
+  state.persons = state.persons.filter(function(x){ return ids.indexOf(x.id) < 0; });
+  var idsMap = {};
+  state.persons.forEach(function(x){ idsMap[x.id] = true; });
+  state.persons.forEach(function(x){
+    x.spouseIds = x.spouseIds.filter(function(sid){ return idsMap[sid] && sid !== x.id; });
+  });
+  persist();
+  closeDrawer();
+  renderAll();
+  toast(withSubtree ? '已删除该成员及其后代 ' + (ids.length - 1) + ' 人' : '已删除该成员，子女已上移');
+}
+
+/* ===================== 图片处理 ===================== */
+function pickImage(multiple, cb){
+  var input = multiple ? $('#hiddenGallery') : $('#hiddenAvatar');
+  input.value = '';
+  input.onchange = function(){
+    var files = Array.prototype.slice.call(input.files || []);
+    if(!files.length) return;
+    var maxSide = multiple ? 1280 : 640;
+    Promise.all(files.map(function(f){ return compressImage(f, maxSide); })).then(function(urls){
+      if(multiple) cb(urls); else cb(urls[0]);
+    }).catch(function(){ toast('图片读取失败，请换一张试试'); });
+  };
+  input.click();
+}
+function compressImage(file, maxSide){
+  return new Promise(function(resolve, reject){
+    if(!file || !/image/.test(file.type)){ reject(new Error('not image')); return; }
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var scale = Math.min(1, maxSide / Math.max(w, h));
+        var tw = Math.max(1, Math.round(w * scale)), th = Math.max(1, Math.round(h * scale));
+        var cv = document.createElement('canvas');
+        cv.width = tw; cv.height = th;
+        var ctx = cv.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, tw, th);
+        ctx.drawImage(img, 0, 0, tw, th);
+        try{ resolve(cv.toDataURL('image/jpeg', 0.82)); }catch(e){ resolve(reader.result); }
+      };
+      img.onerror = function(){ resolve(reader.result); };
+      img.src = reader.result;
+    };
+    reader.onerror = function(){ reject(new Error('read fail')); };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ===================== 录入配偶弹层 ===================== */
+function openSpouseModal(pid){
+  if(!canEdit()){ toast('当前为只读浏览，修改请联系族谱维护人'); return; }
+  var p = findPerson(pid);
+  if(!p) return;
+  ui.pendingSpouse = pid;
+  var f = $('#spouseForm');
+  if(f) f.reset();
+  var want = p.gender === 'female' ? 'male' : 'female';
+  var g = document.querySelector('input[name="spGender"][value="' + want + '"]');
+  if(g) g.checked = true;
+  $('#spouseModalTitle').textContent = '为「' + p.name + '」录入配偶';
+  $('#spouseModal').classList.add('open');
+  $('#spouseModal').setAttribute('aria-hidden', 'false');
+  setTimeout(function(){ try{ $('#spName').focus(); }catch(e){} }, 60);
+}
+function submitSpouse(){
+  if(!canEdit()){ closeModal('spouseModal'); toast('当前为只读浏览，修改请联系族谱维护人'); return; }
+  var p = findPerson(ui.pendingSpouse);
+  if(!p){ closeModal('spouseModal'); return; }
+  var name = $('#spName').value.trim();
+  if(!name){ toast('请填写配偶姓名'); return; }
+  if(p.name === name){ toast('配偶姓名不能与本人相同'); return; }
+  var gEl = document.querySelector('input[name="spGender"]:checked');
+  var np = {
+    id: uid(), name: name,
+    gender: (gEl && gEl.value === 'female') ? 'female' : 'male',
+    birth: $('#spBirth').value.trim(), death: $('#spDeath').value.trim(),
+    title: $('#spTitle').value.trim(), bio: $('#spBio').value.trim(),
+    parentId: null, spouseIds: [p.id], avatar: null, photos: []
+  };
+  state.persons.push(np);
+  if(p.spouseIds.indexOf(np.id) < 0) p.spouseIds.push(np.id);
+  ui.expanded[p.id] = true;
+  persist(); renderAll(); closeModal('spouseModal');
+  openDrawer(np.id);
+  toast('已录入配偶：' + name);
+}
+function pickExistingSpouse(){
+  var p = findPerson(ui.pendingSpouse);
+  if(!p){ closeModal('spouseModal'); return; }
+  closeModal('spouseModal');
+  openPicker('选择已有成员作为「' + p.name + '」的配偶', function(target){
+    if(p.spouseIds.indexOf(target.id) < 0) p.spouseIds.push(target.id);
+    if(target.spouseIds.indexOf(p.id) < 0) target.spouseIds.push(p.id);
+    persist(); renderAll(); renderDrawer(); openDrawer(target.id);
+    toast('已添加配偶：' + target.name);
+  }, [p.id]);
+}
+
+/* ===================== 新增成员弹层 ===================== */
+function openAddModal(parentId){
+  if(!canEdit()){ toast('当前为只读浏览，修改请联系族谱维护人'); return; }
+  ui.pendingParent = parentId || null;
+  var sel = $('#fParent');
+  var opts = '<option value="">无（作为新支系根）</option>' + state.persons.map(function(o){
+    return '<option value="' + o.id + '"' + (parentId === o.id ? ' selected' : '') + '>' + esc(o.name) + '（第' + genOf(o) + '代）</option>';
+  }).join('');
+  sel.innerHTML = opts;
+  $('#addForm').reset();
+  if(parentId) sel.value = parentId;
+  $('#modalTitle').textContent = parentId ? ('为「' + (findPerson(parentId) ? findPerson(parentId).name : '') + '」添加子女') : '新增成员';
+  $('#modal').classList.add('open');
+  $('#modal').setAttribute('aria-hidden', 'false');
+  setTimeout(function(){ try{ $('#fName').focus(); }catch(e){} }, 60);
+}
+function closeModal(id){
+  var el = $('#' + id);
+  if(el){ el.classList.remove('open'); el.setAttribute('aria-hidden', 'true'); }
+}
+
+/* ===================== 成员选择弹层 ===================== */
+function openPicker(title, cb, excludeIds){
+  ui.pickCb = cb;
+  $('#pickTitle').textContent = title;
+  $('#pickSearch').value = '';
+  renderPickList(excludeIds || []);
+  $('#pickModal').classList.add('open');
+  $('#pickModal').setAttribute('aria-hidden', 'false');
+}
+function renderPickList(excludeIds){
+  var q = $('#pickSearch').value.trim().toLowerCase();
+  var list = state.persons.filter(function(p){
+    if(excludeIds.indexOf(p.id) >= 0) return false;
+    if(q && p.name.toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  $('#pickList').innerHTML = list.length ? list.map(function(p){
+    return '<button class="pick-row" type="button" data-pick="' + p.id + '">' + esc(p.name) +
+      '<span class="text-[13px] text-[var(--ink-soft)] ml-auto">第' + genOf(p) + '代 · ' + esc(lifeText(p)) + '</span></button>';
+  }).join('') : '<div class="text-[14px] text-[var(--ink-soft)] py-2">没有可选成员</div>';
+}
+
+/* ===================== 图片查看 ===================== */
+function openLightbox(src, cap){
+  $('#lightboxImg').src = src;
+  $('#lightboxCap').textContent = cap || '';
+  $('#lightbox').classList.add('open');
+}
+function closeLightbox(){ $('#lightbox').classList.remove('open'); $('#lightboxImg').src = ''; }
+
+/* ===================== 备份导入导出 ===================== */
+function exportBackup(){
+  try{
+    var payload = { app: 'family-tree-web', version: 1, exportedAt: new Date().toISOString(),
+                    familyName: state.familyName, persons: state.persons };
+    var text = JSON.stringify(payload, null, 1);
+    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var d = new Date();
+    var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+    a.href = url;
+    a.download = (state.familyName || '家族族谱') + '-备份-' + stamp + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 600);
+    toast('备份已导出：该文件为明文数据，请妥善保管');
+  }catch(e){
+    toast('导出失败，请稍后再试');
+  }
+}
+function importBackup(file){
+  if(!canEdit()){ toast('仅维护人可导入数据'); return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var parsed = JSON.parse(String(reader.result));
+      if(parsed && parsed.data && Array.isArray(parsed.data.persons)) parsed = parsed.data;
+      if(!parsed || !Array.isArray(parsed.persons)) throw new Error('bad');
+      state = normalize(parsed);
+      ui.expanded = {};
+      state.persons.forEach(function(p){ ui.expanded[p.id] = true; });
+      ui.selectedId = null;
+      closeDrawer();
+      persist();
+      applyMode();
+      renderAll();
+      toast('备份已导入，共 ' + state.persons.length + ' 位成员');
+    }catch(e){
+      toast('文件格式不正确，导入失败');
+    }
+  };
+  reader.onerror = function(){ toast('文件读取失败'); };
+  reader.readAsText(file);
+}
+
+/* ===================== 世系树缩放、专注与定位 ===================== */
+var ZOOM_STEPS = [0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4, 1.6];
+function nearestZoom(z){
+  var best = ZOOM_STEPS[0];
+  ZOOM_STEPS.forEach(function(v){ if(Math.abs(v - z) < Math.abs(best - z)) best = v; });
+  return best;
+}
+function applyZoom(){
+  var el = $('#treeRoot'); if(!el) return;
+  try{ el.style.zoom = ui.zoom; }catch(e){}
+  var v = $('#zoomVal'); if(v) v.textContent = Math.round(ui.zoom * 100) + '%';
+}
+function setZoom(z){
+  ui.zoom = Math.max(0.5, Math.min(1.6, nearestZoom(z)));
+  applyZoom();
+}
+function toggleFocus(on){
+  var stage = $('#treeStage'); if(!stage) return;
+  var want = (typeof on === 'boolean') ? on : !stage.classList.contains('is-focus');
+  stage.classList.toggle('is-focus', want);
+  document.body.style.overflow = want ? 'hidden' : '';
+  var btn = $('#btnFocus'); if(btn) btn.textContent = want ? '退出专注' : '专注查看';
+}
+var locateTimer = null;
+function scheduleLocateFirstMatch(){
+  clearTimeout(locateTimer);
+  locateTimer = setTimeout(function(){
+    if(ui.view !== 'tree') return;
+    var el = document.querySelector('.tnode-card.is-match');
+    if(el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 320);
+}
+function locateInTree(id){
+  var p = findPerson(id); if(!p) return;
+  var cur = p, guard = 0;
+  while(cur && guard++ < 300){
+    ui.expanded[cur.id] = true;
+    var par = cur.parentId ? findPerson(cur.parentId) : null;
+    if(!par) break;
+    ui.expanded[par.id] = true;
+    cur = par;
+  }
+  if(ui.query){ ui.query = ''; var si = $('#searchInput'); if(si) si.value = ''; }
+  setView('tree');
+  var card = document.querySelector('.tnode-card[data-open="' + id + '"]');
+  if(card){
+    card.classList.add('is-match');
+    if(card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function(){ card.classList.remove('is-match'); }, 2400);
+  }
+}
+
+/* ===================== 亲属称谓计算 ===================== */
+var UP_M = ['本人', '父亲', '祖父', '曾祖父', '高祖父', '天祖父', '烈祖父', '太祖父', '远祖父', '鼻祖父'];
+var UP_F = ['本人', '母亲', '祖母', '曾祖母', '高祖母', '天祖母', '烈祖母', '太祖母', '远祖母', '鼻祖母'];
+var DN_M = ['本人', '儿子', '孙子', '曾孙', '玄孙', '来孙', '晜孙', '仍孙', '云孙', '耳孙'];
+var DN_F = ['本人', '女儿', '孙女', '曾孙女', '玄孙女', '来孙女', '晜孙女', '仍孙女', '云孙女', '耳孙女'];
+function byGender(p, arrM, arrF, i){
+  var arr = (p && p.gender === 'female') ? arrF : arrM;
+  return arr[i] || ('第 ' + i + ' 代');
+}
+function ancestorsWithDist(p){
+  var out = [], seen = {}, cur = p, d = 0;
+  while(cur && !seen[cur.id]){
+    seen[cur.id] = true;
+    out.push({ p: cur, d: d });
+    cur = cur.parentId ? findPerson(cur.parentId) : null;
+    d++;
+  }
+  return out;
+}
+function commonRoot(a, b){
+  var A = ancestorsWithDist(a), B = ancestorsWithDist(b), map = {}, best = null;
+  A.forEach(function(it){ map[it.p.id] = it.d; });
+  B.forEach(function(it){
+    if(map[it.p.id] != null){
+      var t = map[it.p.id] + it.d;
+      if(!best || t < best.total) best = { lca: it.p, aDist: map[it.p.id], bDist: it.d, total: t };
+    }
+  });
+  return best;
+}
+function isSpousePair(a, b){
+  if(!a || !b) return false;
+  return a.spouseIds.indexOf(b.id) >= 0 || b.spouseIds.indexOf(a.id) >= 0;
+}
+function siblingsOf(p){
+  if(!p || !p.parentId) return [];
+  return childrenOf(p.parentId).filter(function(x){ return x.id !== p.id; });
+}
+function lcaPathText(A, B, cr){
+  if(!cr) return '';
+  return '共祖：' + cr.lca.name + '（第' + genOf(cr.lca) + '代）；' + A.name + ' 距共祖 ' + cr.aDist + ' 代，' + B.name + ' 距共祖 ' + cr.bDist + ' 代';
+}
+function relKin(A, B){
+  var cr = commonRoot(A, B);
+  if(!cr) return null;
+  var ad = cr.aDist, bd = cr.bDist, m = ad - bd, path = lcaPathText(A, B, cr);
+  if(ad === 0 && bd === 0) return { name: '本人', path: '同一位成员' };
+  if(ad === 0) return { name: byGender(B, DN_M, DN_F, bd), path: path + '；' + B.name + ' 是 ' + A.name + ' 的直系后代' };
+  if(bd === 0) return { name: byGender(B, UP_M, UP_F, ad), path: path + '；' + B.name + ' 是 ' + A.name + ' 的直系长辈' };
+  if(ad === bd){
+    if(ad === 1) return { name: B.gender === 'female' ? '姐妹' : '兄弟', path: path + '（同父或同母）', note: '长幼按实际出生先后，可分兄／弟或姐／妹' };
+    var aUp = A.parentId ? findPerson(A.parentId) : null, bUp = B.parentId ? findPerson(B.parentId) : null;
+    var tongTang = !!(aUp && bUp && aUp.gender !== 'female' && bUp.gender !== 'female');
+    var prefix = (ad === 2) ? (tongTang ? '堂' : '表') : '族';
+    var suffix = B.gender === 'female' ? '姐妹' : '兄弟';
+    var extra = ad === 2
+      ? (tongTang ? '同祖父' : '经嫁女或姑母一支相连')
+      : (ad === 3 ? '共曾祖，旧称再从兄弟' : (ad === 4 ? '共高祖，旧称三从兄弟' : '同宗同辈'));
+    return { name: prefix + suffix, path: path + '（' + extra + '）', note: '长幼按实际出生先后，可分长／幼' };
+  }
+  if(m > 0){
+    if(m === 1){
+      if(ad === 2){
+        var upA = A.parentId ? findPerson(A.parentId) : null;
+        if(upA && upA.gender === 'female') return { name: B.gender === 'female' ? '姨母' : '舅父', path: path + '；' + B.name + ' 是 ' + A.name + ' 母亲 ' + upA.name + ' 的兄弟姐妹', note: '母亲的兄弟称舅父，姐妹称姨母' };
+        return { name: B.gender === 'female' ? '姑母' : '伯父／叔父', path: path + '；' + B.name + ' 是 ' + A.name + ' 父或母的兄弟姐妹', note: B.gender === 'female' ? '即父亲的姐妹' : '长幼按实际出生先后：年长为伯父，年幼为叔父' };
+      }
+      if(ad === 3) return { name: B.gender === 'female' ? '堂姑母' : '堂伯父／堂叔父', path: path + '；' + B.name + ' 是 ' + A.name + ' 祖父辈的侄辈' };
+      if(ad === 4) return { name: B.gender === 'female' ? '族姑母' : '族伯父／族叔父', path: path + '；远房父辈' };
+      return { name: B.gender === 'female' ? '远房姑母' : '远房伯父／叔父', path: path };
+    }
+    if(m === 2){
+      if(ad === 3){
+        var upA2 = A.parentId ? findPerson(A.parentId) : null;
+        if(upA2 && upA2.gender === 'female') return { name: B.gender === 'female' ? '姨祖母（姨婆）' : '舅祖父（舅公）', path: path + '；' + B.name + ' 是 ' + A.name + ' 外祖父辈的兄弟姐妹' };
+        return { name: B.gender === 'female' ? '姑祖母（姑婆）' : '伯祖父／叔祖父（伯公／叔公）', path: path + '；' + B.name + ' 是 ' + A.name + ' 祖父的兄弟姐妹' };
+      }
+      if(ad === 4) return { name: B.gender === 'female' ? '堂姑祖母' : '堂伯祖父／堂叔祖父', path: path + '；祖父辈的堂亲' };
+      return { name: B.gender === 'female' ? '族姑祖母' : '族伯祖父／族叔祖父', path: path };
+    }
+    if(m === 3 && ad === 4) return { name: B.gender === 'female' ? '曾姑祖母（曾姑婆）' : '曾伯祖父／曾叔祖父（曾伯公／曾叔公）', path: path + '；' + B.name + ' 是 ' + A.name + ' 曾祖的兄弟姐妹' };
+    return { name: '第 ' + m + ' 代旁系长辈', path: path };
+  }
+  var mm = -m;
+  if(mm === 1){
+    if(bd === 2) return { name: B.gender === 'female' ? '侄女' : '侄子', path: path + '；' + B.name + ' 是 ' + A.name + ' 兄弟姐妹的子女' };
+    if(bd === 3) return { name: B.gender === 'female' ? '堂侄女' : '堂侄', path: path };
+    return { name: B.gender === 'female' ? '族侄女' : '族侄', path: path };
+  }
+  if(mm === 2){
+    if(bd === 3) return { name: B.gender === 'female' ? '侄孙女' : '侄孙', path: path + '；' + B.name + ' 是 ' + A.name + ' 兄弟姐妹的孙辈' };
+    if(bd === 4) return { name: B.gender === 'female' ? '堂侄孙女' : '堂侄孙', path: path };
+    return { name: B.gender === 'female' ? '族侄孙女' : '族侄孙', path: path };
+  }
+  if(mm === 3) return { name: B.gender === 'female' ? '侄曾孙女' : '侄曾孙', path: path };
+  return { name: '第 ' + mm + ' 代旁系晚辈', path: path };
+}
+function relInLaw(A, B){
+  var i, spA = spousesOf(A.id), kidsA = childrenOf(A.id);
+  for(i = 0; i < spA.length; i++){
+    var par = spA[i].parentId ? findPerson(spA[i].parentId) : null;
+    if(par && par.id === B.id){
+      if(A.gender === 'female') return { name: B.gender === 'female' ? '婆婆' : '公公', path: 'B 是 A 丈夫的' + (B.gender === 'female' ? '母亲' : '父亲') };
+      return { name: B.gender === 'female' ? '岳母' : '岳父', path: 'B 是 A 妻子的' + (B.gender === 'female' ? '母亲' : '父亲') };
+    }
+  }
+  for(i = 0; i < kidsA.length; i++){
+    if(isSpousePair(kidsA[i], B)) return { name: B.gender === 'female' ? '儿媳' : '女婿', path: 'B 是 A 子女 ' + kidsA[i].name + ' 的配偶' };
+  }
+  for(i = 0; i < spA.length; i++){
+    var spouse = spA[i], sibs = siblingsOf(spouse);
+    if(sibs.some(function(x){ return x.id === B.id; })){
+      if(A.gender === 'female') return { name: B.gender === 'female' ? '大姑子／小姑子（丈夫的姐妹）' : '大伯子／小叔子（丈夫的兄弟）', path: 'B 是 A 丈夫 ' + spouse.name + ' 的兄弟姐妹' };
+      return { name: B.gender === 'female' ? '姨姐／姨妹（妻子的姐妹，俗称大姨子／小姨子）' : '舅兄／舅弟（妻子的兄弟，俗称大舅子／小舅子）', path: 'B 是 A 妻子 ' + spouse.name + ' 的兄弟姐妹' };
+    }
+  }
+  var sibA = siblingsOf(A);
+  for(i = 0; i < sibA.length; i++){
+    if(isSpousePair(sibA[i], B)){
+      if(sibA[i].gender === 'female') return { name: B.gender === 'female' ? '姐妹的配偶' : '姐夫／妹夫', path: 'B 是 A 姐妹 ' + sibA[i].name + ' 的配偶' };
+      return { name: B.gender === 'female' ? '嫂子／弟媳' : '兄弟的配偶', path: 'B 是 A 兄弟 ' + sibA[i].name + ' 的配偶' };
+    }
+  }
+  for(i = 0; i < kidsA.length; i++){
+    var ks = spousesOf(kidsA[i].id);
+    var hit = ks.filter(function(x){ return x.parentId && x.parentId === B.id; });
+    if(hit.length) return { name: '亲家', path: 'B 是 A 子女配偶 ' + hit[0].name + ' 的父母' };
+  }
+  return null;
+}
+function relTo(A, B, depth){
+  depth = depth || 0;
+  if(!A || !B) return null;
+  if(A.id === B.id) return { name: '本人', path: '同一位成员' };
+  if(isSpousePair(A, B)) return { name: A.gender === 'female' ? '丈夫' : '妻子', path: 'B 与 A 是夫妻' };
+  var r = relKin(A, B);
+  if(r) return r;
+  if(depth >= 2) return null;
+  var law = relInLaw(A, B);
+  if(law) return law;
+  var i, spA = spousesOf(A.id), spB = spousesOf(B.id);
+  for(i = 0; i < spA.length; i++){
+    var inner = relTo(spA[i], B, depth + 1);
+    if(inner && inner.name !== '本人'){
+      var tag = A.gender === 'female' ? '丈夫' : '妻子';
+      return { name: tag + '的' + inner.name, path: '（经' + tag + ' ' + spA[i].name + ' 关联）' + (inner.path || '') };
+    }
+  }
+  for(i = 0; i < spB.length; i++){
+    var inner2 = relTo(A, spB[i], depth + 1);
+    if(inner2 && inner2.name !== '本人'){
+      var t3 = B.gender === 'female' ? '妻子' : '丈夫';
+      return { name: inner2.name + '的' + t3, path: '（' + B.name + ' 是 ' + A.name + ' 的' + inner2.name + ' ' + spB[i].name + ' 的' + t3 + '）' + (inner2.path || '') };
+    }
+  }
+  return null;
+}
+function relBrief(p){
+  if(!p) return '';
+  var par = p.parentId ? findPerson(p.parentId) : null;
+  return '第' + genOf(p) + '代 · ' + (par ? par.name + '之子女' : '支系根');
+}
+function syncRelPicked(){
+  var pa = $('#relPickedA'), pb = $('#relPickedB');
+  if(pa) pa.textContent = ui.relA ? ('已选：' + ui.relA.name + '（' + relBrief(ui.relA) + '）') : '';
+  if(pb) pb.textContent = ui.relB ? ('已选：' + ui.relB.name + '（' + relBrief(ui.relB) + '）') : '';
+}
+function renderRelSug(which){
+  var input = $('#rel' + which.toUpperCase()), box = $('#relSug' + which.toUpperCase());
+  if(!input || !box) return;
+  var q = input.value.trim().toLowerCase();
+  if(!q){ box.hidden = true; box.innerHTML = ''; return; }
+  var list = state.persons.filter(function(p){ return p.name.toLowerCase().indexOf(q) >= 0; }).slice(0, 30);
+  box.innerHTML = list.length
+    ? list.map(function(p){
+        return '<button type="button" data-relpick="' + which + '" data-relid="' + p.id + '">' + esc(p.name) +
+          '<span style="color:#5a5148;font-size:12px;margin-left:8px">' + esc(relBrief(p)) + '</span></button>';
+      }).join('')
+    : '<button type="button" disabled style="color:#9b9188;cursor:default">没有匹配的成员</button>';
+  box.hidden = false;
+}
+function setRelPerson(which, id){
+  var p = findPerson(id); if(!p) return;
+  if(which === 'a') ui.relA = p; else ui.relB = p;
+  var input = $('#rel' + which.toUpperCase());
+  if(input) input.value = p.name;
+  var box = $('#relSug' + which.toUpperCase());
+  if(box){ box.hidden = true; box.innerHTML = ''; }
+  syncRelPicked();
+}
+function hideRelSug(){
+  ['A', 'B'].forEach(function(w){
+    var box = $('#relSug' + w);
+    if(box) box.hidden = true;
+  });
+}
+function clearRelResult(){
+  var box = $('#relResult');
+  if(box) box.innerHTML = '<div class="readonly-note">选好两位成员后点「计算称谓」，页面会给出彼此的称呼与血缘路径。</div>';
+}
+function relCardText(from, to, r){
+  return '<div class="rel-card">' +
+    '<div class="rel-answer">以 <b>' + esc(from.name) + '</b> 为参照：<b>' + esc(to.name) + '</b> 是 <b>' + esc(r.name) + '</b></div>' +
+    (r.path ? '<div class="rel-path">' + esc(r.path) + '</div>' : '') +
+    (r.note ? '<div class="rel-path">提示：' + esc(r.note) + '</div>' : '') +
+    '<div style="margin-top:9px"><button class="mini-btn" type="button" data-locate="' + to.id + '">在族谱树中定位 ' + esc(to.name) + '</button></div>' +
+    '</div>';
+}
+function calcRel(){
+  var box = $('#relResult'); if(!box) return;
+  if(!ui.relA || !ui.relB){ toast('请先选择两位成员'); return; }
+  if(ui.relA.id === ui.relB.id){ box.innerHTML = '<div class="readonly-note">请选择两位不同的成员。</div>'; return; }
+  var rAB = relTo(ui.relA, ui.relB), rBA = relTo(ui.relB, ui.relA);
+  var html = '';
+  if(rAB){
+    html += relCardText(ui.relA, ui.relB, rAB);
+    if(rBA) html += relCardText(ui.relB, ui.relA, rBA);
+  } else {
+    html += '<div class="rel-card"><div class="rel-answer"><b>' + esc(ui.relA.name) + '</b> 与 <b>' + esc(ui.relB.name) + '</b> 之间未找到谱中关联</div>' +
+      '<div class="rel-path">两人可能分属不同支系，或这段姻亲关系尚未在谱中登记。</div></div>';
+  }
+  box.innerHTML = html;
+}
+function renderRel(){
+  var box = $('#relResult');
+  if(box && !box.innerHTML) clearRelResult();
+  syncRelPicked();
+}
+
+/* ===================== 事件绑定 ===================== */
+function bindEvents(){
+  document.addEventListener('click', function(ev){
+    var closer = ev.target.closest ? ev.target.closest('[data-close]') : null;
+    if(closer){
+      var cid = closer.getAttribute('data-close');
+      if(cid === 'drawer') closeDrawer(); else closeModal(cid);
+      return;
+    }
+    var mvBtn = ev.target.closest ? ev.target.closest('[data-move]') : null;
+    if(mvBtn){
+      ev.preventDefault();
+      moveSibling(mvBtn.getAttribute('data-move'), Number(mvBtn.getAttribute('data-dir')) || 1);
+      return;
+    }
+    var openBtn = ev.target.closest ? ev.target.closest('[data-open]') : null;
+    if(openBtn){ openDrawer(openBtn.getAttribute('data-open')); return; }
+    var relPick = ev.target.closest ? ev.target.closest('[data-relpick]') : null;
+    if(relPick){ setRelPerson(relPick.getAttribute('data-relpick'), relPick.getAttribute('data-relid')); return; }
+    var locBtn = ev.target.closest ? ev.target.closest('[data-locate]') : null;
+    if(locBtn){ hideRelSug(); closeDrawer(); locateInTree(locBtn.getAttribute('data-locate')); return; }
+    if(!ev.target.closest || !ev.target.closest('.rel-field')) hideRelSug();
+    var tg = ev.target.closest ? ev.target.closest('[data-toggle]') : null;
+    if(tg){
+      var id = tg.getAttribute('data-toggle');
+      var on = ui.expanded[id] !== false;
+      ui.expanded[id] = !on;
+      if(ui.query.trim()) { ui.query = ''; $('#searchInput').value = ''; }
+      renderTree();
+      return;
+    }
+    var pick = ev.target.closest ? ev.target.closest('[data-pick]') : null;
+    if(pick){
+      var target = findPerson(pick.getAttribute('data-pick'));
+      var cb = ui.pickCb;
+      ui.pickCb = null;
+      closeModal('pickModal');
+      if(cb && target) cb(target);
+      return;
+    }
+  });
+
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape'){ closeLightbox(); closeModal('modal'); closeModal('pickModal'); closeModal('authModal'); closeModal('setModal'); closeDrawer(); toggleFocus(false); }
+    if((ev.key === 'Enter' || ev.key === ' ') && ev.target && ev.target.getAttribute && ev.target.getAttribute('data-open')){
+      ev.preventDefault();
+      openDrawer(ev.target.getAttribute('data-open'));
+    }
+  });
+
+  $('#tabTree').onclick = function(){ setView('tree'); };
+  $('#tabList').onclick = function(){ setView('list'); };
+  $('#tabStats').onclick = function(){ setView('stats'); };
+
+  $('#searchInput').addEventListener('input', function(){
+    ui.query = this.value;
+    if(ui.view === 'tree') renderTree();
+    if(ui.view === 'list') renderList();
+  });
+
+  $('#btnAdd').onclick = function(){ openAddModal(null); };
+  var spForm = $('#spouseForm');
+  if(spForm) spForm.addEventListener('submit', function(ev){ ev.preventDefault(); submitSpouse(); });
+  var spPick = $('#spPickExisting');
+  if(spPick) spPick.onclick = pickExistingSpouse;
+  $('#btnQuickAdd').onclick = function(){ openAddModal(null); };
+  $('#btnExport').onclick = exportBackup;
+  var impBtn = $('#btnImportBackup');
+  if(impBtn) impBtn.onclick = function(){ $('#importFile').value = ''; $('#importFile').click(); };
+  var tabRel = $('#tabRel');
+  if(tabRel) tabRel.onclick = function(){ setView('rel'); };
+  var zo = $('#btnZoomOut'); if(zo) zo.onclick = function(){ setZoom(ui.zoom - 0.1); };
+  var zi = $('#btnZoomIn'); if(zi) zi.onclick = function(){ setZoom(ui.zoom + 0.1); };
+  var zr = $('#btnZoomReset'); if(zr) zr.onclick = function(){ setZoom(1); toast('缩放已重置为 100%'); };
+  var fb = $('#btnFocus'); if(fb) fb.onclick = function(){ toggleFocus(); };
+  var fx = $('#btnFocusExit'); if(fx) fx.onclick = function(){ toggleFocus(false); };
+  var rcBtn = $('#btnRelCalc'); if(rcBtn) rcBtn.onclick = calcRel;
+  var rsBtn = $('#btnRelSwap'); if(rsBtn) rsBtn.onclick = function(){
+    var tmp = ui.relA; ui.relA = ui.relB; ui.relB = tmp;
+    var ia = $('#relA'), ib = $('#relB');
+    if(ia && ib){ var v = ia.value; ia.value = ib.value; ib.value = v; }
+    syncRelPicked();
+    if(ui.relA && ui.relB) calcRel(); else clearRelResult();
+  };
+  var rlBtn = $('#btnRelClear'); if(rlBtn) rlBtn.onclick = function(){
+    ui.relA = null; ui.relB = null;
+    var ia = $('#relA'), ib = $('#relB');
+    if(ia) ia.value = '';
+    if(ib) ib.value = '';
+    syncRelPicked(); clearRelResult();
+  };
+  ['A', 'B'].forEach(function(w){
+    var inp = $('#rel' + w);
+    if(!inp) return;
+    inp.addEventListener('input', function(){ renderRelSug(w.toLowerCase()); });
+    inp.addEventListener('keydown', function(ev){
+      if(ev.key !== 'Enter') return;
+      ev.preventDefault();
+      var box = $('#relSug' + w);
+      var first = box && box.querySelector('[data-relid]');
+      if(first){ setRelPerson(w.toLowerCase(), first.getAttribute('data-relid')); return; }
+      var q = inp.value.trim();
+      var hit = state.persons.filter(function(p){ return p.name === q; })[0];
+      if(hit) setRelPerson(w.toLowerCase(), hit.id); else toast('没有找到名为“' + q + '”的成员');
+    });
+  });
+  var loginBtn = $('#btnLogin');
+  if(loginBtn) loginBtn.onclick = openAuthModal;
+  var setBtn = $('#btnSettings');
+  if(setBtn) setBtn.onclick = openSettings;
+  var authOk = $('#authSubmit');
+  if(authOk) authOk.onclick = submitAuth;
+  var passInput = $('#authPass');
+  if(passInput) passInput.addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter'){ ev.preventDefault(); submitAuth(); }
+  });
+  var savePassBtn = $('#btnSavePass');
+  if(savePassBtn) savePassBtn.onclick = saveNewPass;
+  var resetPassBtn = $('#btnResetPass');
+  if(resetPassBtn) resetPassBtn.onclick = resetPass;
+  var makeRoBtn = $('#btnMakeReadonly');
+  if(makeRoBtn) makeRoBtn.onclick = downloadReadonly;
+  var exitBtn = $('#btnExitEdit');
+  if(exitBtn) exitBtn.onclick = exitEdit;
+  $('#importFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if(f) importBackup(f);
+  });
+  $('#btnExpandAll').onclick = function(){
+    state.persons.forEach(function(p){ ui.expanded[p.id] = true; });
+    ui.query = ''; $('#searchInput').value = '';
+    renderTree(); toast('已展开全部世代');
+  };
+  $('#btnCollapseAll').onclick = function(){
+    state.persons.forEach(function(p){ ui.expanded[p.id] = false; });
+    ui.query = ''; $('#searchInput').value = '';
+    renderTree(); toast('已收起全部世代');
+  };
+
+  $('#addForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    if(!canEdit()){ closeModal('modal'); toast('当前为只读浏览，修改请联系族谱维护人'); return; }
+    var name = $('#fName').value.trim();
+    if(!name){ toast('请填写姓名'); return; }
+    var gEl = document.querySelector('input[name="gender"]:checked');
+    var p = {
+      id: uid(), name: name,
+      gender: (gEl && gEl.value === 'female') ? 'female' : 'male',
+      birth: $('#fBirth').value.trim(), death: $('#fDeath').value.trim(),
+      title: $('#fTitle').value.trim(), bio: $('#fBio').value.trim(),
+      parentId: $('#fParent').value || null,
+      spouseIds: [], avatar: null, photos: []
+    };
+    state.persons.push(p);
+    ui.expanded[p.id] = true;
+    if(p.parentId) ui.expanded[p.parentId] = true;
+    persist();
+    closeModal('modal');
+    renderAll();
+    toast('已添加「' + p.name + '」');
+    openDrawer(p.id);
+  });
+
+  $('#pickSearch').addEventListener('input', function(){
+    var ex = [];
+    if(ui.selectedId) ex = [ui.selectedId];
+    renderPickList(ex);
+  });
+
+  $('#lightbox').addEventListener('click', function(){ closeLightbox(); });
+  $('#hiddenAvatar').addEventListener('change', function(){});
+  $('#hiddenGallery').addEventListener('change', function(){});
+  $('#modal').addEventListener('submit', function(ev){ ev.preventDefault(); });
+  $('#pickModal').addEventListener('submit', function(ev){ ev.preventDefault(); });
+
+  var wipeBtn = $('#btnWipeData');
+  if(wipeBtn) wipeBtn.onclick = function(){
+    if(!canEdit()){ toast('请先登录维护模式再操作'); return; }
+    if(!window.confirm('将清空本机保存的全部族谱数据（成员、资料、照片与影像），恢复为空白族谱。此操作不可撤销，确定继续吗？')) return;
+    var keepName = (state && state.familyName) ? state.familyName : '家族族谱';
+    state = normalize({ familyName: keepName, persons: [] });
+    ui.selectedId = null; ui.expanded = {};
+    dropPlainLegacy();
+    persist();
+    renderAll();
+    closeModal('setModal');
+    toast('已清空全部族谱数据，现为空白族谱');
+  };
+}
+
+var booted = false;
+function startWith(data, shouldSave){
+  state = normalize(data);
+  ui.expanded = {};
+  state.persons.forEach(function(p){ ui.expanded[p.id] = true; });
+  ui.selectedId = null;
+  if(!booted){ bindEvents(); booted = true; }
+  applyMode();
+  setView('tree');
+  renderAll();
+  setSaveState('saved');
+  if(shouldSave) persist();
+}
+function boot(){
+  var seed = readSeed();
+  if(seed){
+    auth.locked = true;
+    auth.editing = false;
+    startWith(seed.data, false);
+    return;
+  }
+  bindEvents(); booted = true;
+  if(!cryptoReady()){
+    state = normalize(demoState());
+    applyMode();
+    renderAll();
+    var riot = $('#treeRoot');
+    if(riot) riot.innerHTML = '<div class="empty-hint">当前浏览器不支持加密存储<br>请改用 Chrome、Edge 或 Firefox 打开本页</div>';
+    return;
+  }
+  loadVault().then(function(pack){
+    if(!pack){
+      startWith(normalize(demoState()), false);
+      var g0 = $('#treeRoot');
+      if(g0) g0.innerHTML = '<div class="empty-hint">还没有成员<br>请点右上角「维护人登录」，用初始口令 zhangpu2026 解锁后开始录入</div>';
+      return;
+    }
+    vault.pack = pack;
+    if(!rememberedOn()){ renderGate(); return; }
+    tryCachedKey(pack).then(function(data){
+      if(data){
+        auth.editing = true;
+        auth.locked = false;
+        applyMode();
+        startWith(data, false);
+      } else {
+        renderGate();
+      }
+    });
+  }).catch(function(){ renderGate(); });
+}
+document.addEventListener('DOMContentLoaded', boot);
+window.addEventListener('resize', function(){
+  Object.keys(charts).forEach(function(k){ if(charts[k]) charts[k].resize(); });
+});
+window.addEventListener('resize', function(){
+  Object.keys(charts).forEach(function(k){ if(charts[k]) charts[k].resize(); });
+});
+</script>
+</body>
+</html>
