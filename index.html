@@ -39,6 +39,7 @@ body::before{
 .save-dot i{width:7px; height:7px; border-radius:50%; background:#4c8f5c; display:inline-block;}
 .save-dot[data-s="saving"] i{background:var(--gold);}
 .save-dot[data-s="failed"] i{background:var(--red);}
+.save-dot[data-s="pending"] i{background:#d98a2b;}
 
 .hero{position:relative; overflow:hidden;}
 .kpi{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(255,253,249,.82)); border:1px solid var(--line); border-radius:14px; padding:12px 14px; box-shadow:0 4px 16px rgba(36,31,26,.05);}
@@ -203,7 +204,7 @@ body.role-editor .edit-only{display:inline-flex !important;}
         <div class="text-[12px] leading-tight text-[var(--ink-soft)]">网页版 · 族谱数据云端共享，打开即最新</div>
       </div>
       <div class="ml-auto flex items-center gap-2 flex-wrap justify-end">
-        <span class="save-dot" id="saveDot" data-s="saved"><i></i><span id="saveText">已同步云端</span></span>
+        <span class="save-dot" id="saveDot" data-s="saving"><i></i><span id="saveText">读取中…</span></span>
         <span class="mode-badge is-guest" id="modeBadge">只读浏览</span>
         <button class="tbtn" type="button" id="btnRefresh" aria-label="拉取最新">
           <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.6M20 4v7h-7"/></svg>
@@ -212,6 +213,10 @@ body.role-editor .edit-only{display:inline-flex !important;}
         <button class="tbtn" type="button" id="btnExport" aria-label="导出备份">
           <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>
           <span class="hidden md:inline">导出备份</span>
+        </button>
+        <button class="tbtn edit-only" type="button" id="btnPublish" aria-label="发布更新">
+          <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 19V7m0 0l-4 4m4-4l4 4M4 20h16"/></svg>
+          <span class="hidden md:inline">发布更新</span>
         </button>
         <button class="tbtn" type="button" id="btnLogin" aria-label="维护人登录">
           <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 10.5V8a5.5 5.5 0 0 1 11 0v2.5"/><rect x="4.5" y="10.5" width="15" height="9" rx="2.4"/></svg>
@@ -356,17 +361,18 @@ body.role-editor .edit-only{display:inline-flex !important;}
     </section>
 
     <details class="guide">
-      <summary>维护权限与云端同步说明</summary>
+      <summary>维护口令与云端更新说明</summary>
       <div class="text-[15px] leading-relaxed text-[var(--ink-soft)] pb-4">
-        <p class="mb-2"><strong>数据存在哪</strong>：整份族谱（含照片）保存在家族 GitHub 仓库的一个数据文件里，页面每次打开都会从仓库读取最新版本，所以谁维护、谁打开，看到的都是同一份最新族谱。</p>
-        <p class="mb-2"><strong>维护人登录</strong>：点顶栏「维护人登录」，填入仓库账号、仓库名、分支与数据文件路径，再填 GitHub 访问令牌即可进入编辑模式。令牌只保存在本机，用于把改动提交回仓库。</p>
-        <p class="mb-2"><strong>实时更新</strong>：编辑模式下所有改动都会自动提交到仓库；页面一直开着的家人，点顶栏「拉取最新」即可同步，重新打开页面则自动读取最新。</p>
-        <p class="mb-2"><strong>增删成员与照片</strong>：编辑模式下可改姓名、性别、生卒年、字号与生平，可增删成员、上传或删除照片；卡片右侧 ◀ ▶ 可调整同一世的先后顺序。照片上传时会自动压缩，随后随数据一并提交到仓库。</p>
-        <p class="mb-2"><strong>权限分工</strong>：浏览无需任何口令，任何人打开本页即可查看完整世系；只有持有仓库写权限令牌的维护人才能修改，每次改动都会在仓库留下提交记录。</p>
-        <p class="mb-2"><strong>备份与迁移</strong>：点「导出备份」可下载一份明文 JSON 备份；在「权限设置」里选择该文件，即可把数据恢复并重新上传到仓库。也可「下载只读分发版」导出内嵌全部数据的单文件网页，便于离线转发。</p>
-        <p class="mb-0"><strong>关于公开性</strong>：数据文件存放在仓库中，公开仓库意味着凡知道网址者都能浏览族谱内容；如需限制访问，请改用私有仓库并配合令牌浏览。</p>
+        <p class="mb-2"><strong>数据存在哪</strong>：整份族谱（含照片）保存在家族 GitHub 仓库的一个数据文件里，页面每次打开都会从仓库读取最新版本，所以谁打开，看到的都是同一份族谱。</p>
+        <p class="mb-2"><strong>家人浏览</strong>：任何人打开本页即可查看完整世系与影像，不需要口令、不需要登录。</p>
+        <p class="mb-2"><strong>维护人登录</strong>：点顶栏「维护人登录」，输入维护口令即可进入编辑模式。口令写在网页源码 <span class="font-mono">MAINT_PASS</span> 那一行，可自行修改；它只用于在本机开启编辑模式。</p>
+        <p class="mb-2"><strong>改完怎么发布</strong>：编辑模式下改完，点顶栏「发布更新」会下载一份数据文件；把它上传到仓库里原来的数据文件位置（覆盖旧文件）并提交，家人刷新页面即可看到新族谱。</p>
+        <p class="mb-2"><strong>增删成员与照片</strong>：编辑模式下可改姓名、性别、生卒年、字号与生平，可增删成员、上传或删除照片；卡片右侧 ◀ ▶ 可调整同一世的先后顺序。照片上传时会自动压缩，随数据一并打进发布文件。</p>
+        <p class="mb-2"><strong>权限分工</strong>：浏览无需口令；能否真正改动云端数据，最终取决于你是否拥有该仓库的 GitHub 账号写权限，网页口令只是防误改的本机门禁。</p>
+        <p class="mb-2"><strong>备份与迁移</strong>：点「导出备份」可下载一份明文 JSON 备份；在「权限设置」里选择该文件即可恢复数据。也可「下载只读分发版」导出内嵌全部数据的单文件网页，便于离线转发。</p>
+        <p class="mb-0"><strong>关于公开性</strong>：数据文件存放在仓库中，公开仓库意味着凡知道网址者都能浏览族谱内容；如需限制访问，请改用私有仓库。</p>
       </div>
-    </details>
+    </details>    </details>
   </main>
 </div>
 
@@ -505,24 +511,16 @@ body.role-editor .edit-only{display:inline-flex !important;}
       <div class="text-[18px] font-bold">维护人登录</div>
       <button class="toggle ml-auto" type="button" data-close="authModal" aria-label="关闭">✕</button>
     </div>
-    <p class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-3">族谱数据保存在家族 GitHub 仓库的数据文件里，任何家人打开本页都会自动读到最新内容。维护人填入自己的 GitHub 访问令牌后即可编辑，改动会自动提交回仓库，家人刷新页面就能看到更新。</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-      <div><label class="field-label" for="authOwner">仓库账号</label><input class="input" id="authOwner" autocomplete="off" placeholder="如 accesszx"></div>
-      <div><label class="field-label" for="authRepo">仓库名</label><input class="input" id="authRepo" autocomplete="off" placeholder="如 zupu"></div>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-      <div><label class="field-label" for="authBranch">分支</label><input class="input" id="authBranch" autocomplete="off" placeholder="如 main"></div>
-      <div><label class="field-label" for="authPath">数据文件路径</label><input class="input" id="authPath" autocomplete="off" placeholder="如 data/zupu.json"></div>
-    </div>
+    <p class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-3">族谱数据存在家族 GitHub 仓库的数据文件里，任何家人打开本页都会自动读到最新内容。维护人输入维护口令即可进入编辑模式，改完点顶栏「发布更新」生成数据文件，上传到仓库后家人刷新就能看到新内容。</p>
     <div class="mb-3">
-      <label class="field-label" for="authToken">GitHub 访问令牌</label>
-      <input class="input" id="authToken" type="password" autocomplete="off" placeholder="github_pat_… 或 ghp_…">
+      <label class="field-label" for="authPass">维护口令</label>
+      <input class="input" id="authPass" type="password" autocomplete="off" placeholder="请输入维护口令">
     </div>
     <div class="flex items-center gap-2 flex-wrap">
       <button class="tbtn-primary" type="button" id="authSubmit">进入编辑模式</button>
       <button class="tbtn" type="button" data-close="authModal">取消</button>
     </div>
-    <p class="text-[13px] leading-relaxed text-[var(--ink-soft)] mt-3 mb-0">令牌只保存在本机浏览器，用于把改动提交到仓库，不会出现在网页里；建议新建一个只含该仓库 Contents 读写权限的细粒度令牌，勿与他人分享。</p>
+    <p class="text-[13px] leading-relaxed text-[var(--ink-soft)] mt-3 mb-0">口令写在网页源码里的 <span class="font-mono">MAINT_PASS</span> 一行，可自行修改；它只用于在本机开启编辑模式，真正决定能否更新仓库的是你自己的 GitHub 账号。</p>
   </div>
 </div>
 </div>
@@ -534,9 +532,9 @@ body.role-editor .edit-only{display:inline-flex !important;}
       <div class="text-[18px] font-bold">权限设置</div>
       <button class="toggle ml-auto" type="button" data-close="setModal" aria-label="关闭">✕</button>
     </div>
-    <p class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-3">族谱以明文 JSON 存放在家族仓库的数据文件里，页面打开即读取最新版本；编辑需要填入有该仓库写权限的访问令牌。</p>
+    <p class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-3">族谱以明文 JSON 存放在家族仓库的数据文件里，页面打开即读取最新版本；维护人进入编辑模式后可修改，改完用「发布更新」导出数据文件并上传到仓库。</p>
     <div class="relation-block mb-4">
-      <div class="text-[15px] font-bold mb-1">云同步设置</div>
+      <div class="text-[15px] font-bold mb-1">云端仓库设置</div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
         <div><label class="field-label" for="cfgOwner">仓库账号</label><input class="input" id="cfgOwner" autocomplete="off"></div>
         <div><label class="field-label" for="cfgRepo">仓库名</label><input class="input" id="cfgRepo" autocomplete="off"></div>
@@ -545,7 +543,7 @@ body.role-editor .edit-only{display:inline-flex !important;}
         <div><label class="field-label" for="cfgBranch">分支</label><input class="input" id="cfgBranch" autocomplete="off"></div>
         <div><label class="field-label" for="cfgPath">数据文件路径</label><input class="input" id="cfgPath" autocomplete="off"></div>
       </div>
-      <div class="mb-3"><label class="field-label" for="cfgToken">访问令牌</label><input class="input" id="cfgToken" type="password" autocomplete="off" placeholder="github_pat_… 或 ghp_…"></div>
+      <p class="text-[13px] leading-relaxed text-[var(--ink-soft)] mb-0">维护口令写在网页源码的 <span class="font-mono">MAINT_PASS</span> 一行，可自行修改；它只在本机生效，不做云端校验。</p>
       <div class="flex items-center gap-2 flex-wrap">
         <button class="tbtn" type="button" id="btnSaveCfg">保存设置</button>
         <button class="tbtn" type="button" id="btnVerifyCfg">校验并拉取最新</button>
@@ -568,10 +566,28 @@ body.role-editor .edit-only{display:inline-flex !important;}
     </div>
     <div class="flex items-center gap-2 flex-wrap">
       <button class="danger-btn" type="button" id="btnExitEdit">退出编辑模式</button>
-      <span class="text-[13px] text-[var(--ink-soft)]">退出后清除本机保存的访问令牌，需重新登录才能编辑</span>
+      <span class="text-[13px] text-[var(--ink-soft)]">退出后需重新输入维护口令才能编辑</span>
     </div>
   </div>
 </div>
+  </div>
+</div>
+
+<div class="modal" id="pubModal" aria-hidden="true">
+  <div class="modal-backdrop" data-close="pubModal"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="发布更新">
+    <div class="flex items-center gap-3 mb-3">
+      <div class="text-[18px] font-bold">发布更新</div>
+      <button class="toggle ml-auto" type="button" data-close="pubModal" aria-label="关闭">✕</button>
+    </div>
+    <p class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-3">数据文件 <span class="font-mono" id="pubFileName">zupu.json</span> 已下载到本机（若浏览器拦了下载，请允许）。把它上传到仓库的 <span class="font-mono" id="pubPath">data/zupu.json</span> 覆盖旧文件并提交，家人刷新页面即可看到新族谱。</p>
+    <div class="flex items-center gap-2 flex-wrap mb-3">
+      <a class="tbtn-primary" id="pubUploadLink" href="#" target="_blank" rel="noopener">打开仓库上传页</a>
+      <a class="tbtn" id="pubEditLink" href="#" target="_blank" rel="noopener">在仓库里直接编辑</a>
+    </div>
+    <p class="text-[13px] leading-relaxed text-[var(--ink-soft)] mb-2">上传页里把刚下载的文件拖进去、点提交即可；若不想上传文件，也可以点「在仓库里直接编辑」，清空原内容后粘贴下面的数据。</p>
+    <button class="tbtn" type="button" id="btnCopyData">复制族谱数据到剪贴板</button>
+    <p class="text-[13px] leading-relaxed text-[var(--ink-soft)] mt-3 mb-0">照片较多时数据文件会比较大，建议用上传方式而不是粘贴。</p>
   </div>
 </div>
 
@@ -697,12 +713,14 @@ function b64ToBuf(b64){
 function pad2(n){ return (n < 10 ? '0' : '') + n; }
 function fmtStamp(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
 
-/* ===================== 云端同步：族谱数据存于 GitHub 仓库 ===================== */
-var CFG_KEY = 'zupu_remote_cfg_v1';
-var REMOTE = { owner: 'accesszx', repo: 'zupu', branch: 'main', path: 'data/zupu.json', token: '' };
-var sync = { loaded: false, dirty: false, busy: false, queued: false, lastSync: null, state: 'idle' };
-var AUTH_FIELDS = { owner: '#authOwner', repo: '#authRepo', branch: '#authBranch', path: '#authPath', token: '#authToken' };
-var CFG_FIELDS = { owner: '#cfgOwner', repo: '#cfgRepo', branch: '#cfgBranch', path: '#cfgPath', token: '#cfgToken' };
+/* ===================== 云端同步：族谱数据存于 GitHub 仓库（口令版） ===================== */
+/* 维护口令：改下面这行引号里的内容即可换口令。它只在本机开启编辑模式，不做云端校验。 */
+var MAINT_PASS = 'zupu-2026';
+var CFG_KEY = 'zupu_remote_cfg_v3';
+var LOGIN_KEY = 'zupu_maintain_ok_v1';
+var REMOTE = { owner: 'accesszx', repo: 'zupu', branch: 'main', path: 'data/zupu.json' };
+var sync = { loaded: false, dirty: false, lastSync: null, state: 'idle' };
+var CFG_FIELDS = { owner: '#cfgOwner', repo: '#cfgRepo', branch: '#cfgBranch', path: '#cfgPath' };
 
 function loadRemoteCfg(){
   try{
@@ -710,16 +728,12 @@ function loadRemoteCfg(){
     if(!raw) return;
     var o = JSON.parse(raw);
     if(!o || typeof o !== 'object') return;
-    if(o.owner) REMOTE.owner = String(o.owner);
-    if(o.repo) REMOTE.repo = String(o.repo);
-    if(o.branch) REMOTE.branch = String(o.branch);
-    if(o.path) REMOTE.path = String(o.path);
-    if(o.token) REMOTE.token = String(o.token);
+    ['owner', 'repo', 'branch', 'path'].forEach(function(k){ if(o[k]) REMOTE[k] = String(o[k]); });
   }catch(e){}
 }
 function saveRemoteCfg(){
   try{
-    localStorage.setItem(CFG_KEY, JSON.stringify({ owner: REMOTE.owner, repo: REMOTE.repo, branch: REMOTE.branch, path: REMOTE.path, token: REMOTE.token }));
+    localStorage.setItem(CFG_KEY, JSON.stringify({ owner: REMOTE.owner, repo: REMOTE.repo, branch: REMOTE.branch, path: REMOTE.path }));
   }catch(e){}
 }
 function remoteReady(){ return !!(REMOTE.owner && REMOTE.repo && REMOTE.path); }
@@ -727,24 +741,29 @@ function encPath(p){ return String(p || '').split('/').map(encodeURIComponent).j
 function rawUrl(){ return 'https://raw.githubusercontent.com/' + REMOTE.owner + '/' + REMOTE.repo + '/' + encodeURIComponent(REMOTE.branch) + '/' + encPath(REMOTE.path); }
 function contentsApi(){ return 'https://api.github.com/repos/' + REMOTE.owner + '/' + REMOTE.repo + '/contents/' + encPath(REMOTE.path); }
 function repoApi(){ return 'https://api.github.com/repos/' + REMOTE.owner + '/' + REMOTE.repo; }
-function authHeaders(){ return REMOTE.token ? { Authorization: 'Bearer ' + REMOTE.token, Accept: 'application/vnd.github+json' } : { Accept: 'application/vnd.github+json' }; }
+function dataFileName(){
+  var seg = String(REMOTE.path || 'zupu.json').split('/');
+  return seg[seg.length - 1] || 'zupu.json';
+}
+function uploadUrl(){
+  var dir = String(REMOTE.path || '').split('/').slice(0, -1).join('/');
+  return 'https://github.com/' + REMOTE.owner + '/' + REMOTE.repo + '/upload/' + encodeURIComponent(REMOTE.branch) + '/' + (dir ? encPath(dir) + '/' : '');
+}
+function editUrl(){
+  return 'https://github.com/' + REMOTE.owner + '/' + REMOTE.repo + '/edit/' + encodeURIComponent(REMOTE.branch) + '/' + encPath(REMOTE.path);
+}
 
 function fillInputs(ids){
   Object.keys(ids).forEach(function(k){ var el = $(ids[k]); if(el) el.value = REMOTE[k] || ''; });
 }
 function readInputs(ids){
   var v = {};
-  Object.keys(ids).forEach(function(k){ var el = $(ids[k]); if(el){ var s = String(el.value || '').trim(); if(s) v[k] = s; } });
+  Object.keys(ids).forEach(function(k){ var el = $(ids[k]); if(el){ var t = String(el.value || '').trim(); if(t) v[k] = t; } });
   return v;
 }
 function applyCfgFrom(ids){
   var v = readInputs(ids);
-  if(v.owner) REMOTE.owner = v.owner;
-  if(v.repo) REMOTE.repo = v.repo;
-  if(v.branch) REMOTE.branch = v.branch;
-  if(v.path) REMOTE.path = v.path;
-  var tel = $(ids.token);
-  if(tel) REMOTE.token = String(tel.value || '').trim();
+  ['owner', 'repo', 'branch', 'path'].forEach(function(k){ if(v[k]) REMOTE[k] = v[k]; });
   return v;
 }
 function setSyncState(s){
@@ -752,9 +771,11 @@ function setSyncState(s){
   var dot = $('#saveDot'), txt = $('#saveText');
   if(!dot || !txt) return;
   var map = {
-    idle: ['saved', '已同步云端'], loading: ['saving', '拉取中…'], saving: ['saving', '同步中…'],
-    synced: ['saved', '已同步云端'], failed: ['failed', '同步失败'], empty: ['saved', '云端待创建'],
-    locked: ['saved', '只读浏览'], incoming: ['saving', '有新内容']
+    idle: ['saved', '已读取云端'], loading: ['saving', '读取中…'],
+    pending: ['pending', '有改动待发布'], published: ['saved', '已发布更新'],
+    synced: ['saved', '已读取云端'], failed: ['failed', '读取失败'],
+    empty: ['pending', '云端尚无数据'], locked: ['saved', '只读浏览'],
+    incoming: ['saving', '云端有新内容']
   };
   var m = map[s] || map.idle;
   dot.setAttribute('data-s', m[0]);
@@ -768,40 +789,33 @@ function parseRemoteText(text){
   if(!obj || !Array.isArray(obj.persons)) throw new Error('数据文件缺少 persons 字段');
   return { data: obj };
 }
-function fetchRemoteJson(){
-  if(!remoteReady()) return Promise.reject(new Error('尚未配置云端仓库'));
-  var opts = { cache: 'no-store' };
-  if(REMOTE.token) opts.headers = { Authorization: 'Bearer ' + REMOTE.token };
-  var raw = rawUrl() + '?t=' + Date.now();
-  return fetch(raw, opts).then(function(res){
-    if(res.status === 404) return null;
+function readViaContentsApi(){
+  return fetch(contentsApi() + '?ref=' + encodeURIComponent(REMOTE.branch), {
+    headers: { Accept: 'application/vnd.github.v3.raw' }, cache: 'no-store'
+  }).then(function(res){
+    if(res.status === 404) return { missing: true };
+    if(res.status === 403 || res.status === 429) return { retry: true };
     if(!res.ok) throw new Error('读取失败（HTTP ' + res.status + '）');
-    return res.text();
-  }).then(function(text){
-    if(text !== null) return parseRemoteText(text);
-    if(!REMOTE.token) return { missing: true };
-    return fetch(contentsApi() + '?ref=' + encodeURIComponent(REMOTE.branch), { headers: authHeaders(), cache: 'no-store' }).then(function(r){
-      if(r.status === 404) return { missing: true };
-      if(!r.ok) throw new Error('读取失败（HTTP ' + r.status + '）');
-      return r.json().then(function(j){
-        if(j && typeof j.content === 'string' && j.content){
-          return parseRemoteText(new TextDecoder().decode(b64ToBuf(j.content)));
-        }
-        return { missing: true };
-      });
-    });
+    return res.text().then(function(t){ return parseRemoteText(t); });
   });
 }
-function getRemoteSha(){
-  return fetch(contentsApi() + '?ref=' + encodeURIComponent(REMOTE.branch), { headers: authHeaders(), cache: 'no-store' })
-    .then(function(res){
-      if(!res.ok) return null;
-      return res.json().then(function(j){ return (j && j.sha) ? j.sha : null; }).catch(function(){ return null; });
-    }).catch(function(){ return null; });
+function readViaRaw(){
+  return fetch(rawUrl() + '?t=' + Date.now(), { cache: 'no-store' }).then(function(res){
+    if(res.status === 404) return { missing: true };
+    if(!res.ok) throw new Error('读取失败（HTTP ' + res.status + '）');
+    return res.text().then(function(t){ return parseRemoteText(t); });
+  });
+}
+function fetchRemoteJson(){
+  if(!remoteReady()) return Promise.reject(new Error('尚未配置云端仓库'));
+  return readViaContentsApi().catch(function(){ return { retry: true }; }).then(function(r){
+    if(r && r.retry) return readViaRaw();
+    return r;
+  });
 }
 function verifyRepo(){
   if(!remoteReady()) return Promise.resolve(false);
-  return fetch(repoApi(), { headers: authHeaders(), cache: 'no-store' })
+  return fetch(repoApi(), { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' })
     .then(function(res){ return !!res.ok; })
     .catch(function(){ return false; });
 }
@@ -810,17 +824,18 @@ function pullRemote(opts){
   if(!remoteReady()){ if(!opts.silent) toast('尚未配置云端仓库'); return Promise.resolve(false); }
   setSyncState('loading');
   return fetchRemoteJson().then(function(r){
-    sync.loaded = true;
     if(r.missing){
       sync.dirty = false;
-      setSyncState(sync.loaded ? 'empty' : 'idle');
-      if(!opts.silent) toast('云端还没有数据文件，维护人保存后会自动创建：' + REMOTE.path);
+      sync.loaded = true;
+      setSyncState('empty');
+      if(!opts.silent) toast('云端还没有数据文件，发布更新即可创建：' + REMOTE.path);
       return false;
     }
     var remote = normalize(r.data);
     var remoteText = JSON.stringify({ familyName: remote.familyName, persons: remote.persons });
     var localText = JSON.stringify({ familyName: state.familyName, persons: state.persons });
     if(remoteText === localText){
+      sync.loaded = true;
       if(!opts.silent) toast('已是最新');
       setSyncState('synced');
       return false;
@@ -851,45 +866,59 @@ function applyRemote(data){
   sync.dirty = false;
   sync.loaded = true;
 }
-function pushRemote(){
-  if(!canEdit()){ setSyncState('locked'); toast('请先登录维护人后再保存'); return; }
-  if(!remoteReady()){ setSyncState('failed'); toast('尚未配置云端仓库'); return; }
-  cacheLocal(state);
-  if(sync.busy){ sync.queued = true; return; }
-  sync.busy = true;
-  setSyncState('saving');
+
+/* —— 发布：导出数据文件，由维护人上传到仓库 —— */
+function buildPayloadText(){
   var payload = {
     app: 'family-tree-github', version: 1, updatedAt: new Date().toISOString(),
     familyName: state.familyName, persons: state.persons
   };
-  var b64 = bufToB64(new TextEncoder().encode(JSON.stringify(payload)));
-  getRemoteSha().then(function(sha){
-    var body = { message: '更新族谱数据 · ' + fmtStamp(new Date()), content: b64, branch: REMOTE.branch };
-    if(sha) body.sha = sha;
-    return fetch(contentsApi(), {
-      method: 'PUT',
-      headers: Object.assign({ 'Content-Type': 'application/json' }, authHeaders()),
-      body: JSON.stringify(body)
-    });
-  }).then(function(res){
-    if(res.status === 409 || res.status === 422) throw new Error('conflict');
-    if(res.status === 401 || res.status === 403) throw new Error('令牌无权写入（需 Contents 读写权限）');
-    if(!res.ok) throw new Error('写入失败（HTTP ' + res.status + '）');
-    return res.json();
-  }).then(function(){
-    sync.busy = false; sync.dirty = false; sync.lastSync = new Date(); sync.loaded = true;
-    setSyncState('synced');
-    if(sync.queued){ sync.queued = false; pushRemote(); }
-  }).catch(function(err){
-    sync.busy = false;
-    setSyncState('failed');
-    if(err && err.message === 'conflict'){
-      toast('云端已被其他人更新，请点「拉取最新」核对后再保存');
-    } else {
-      toast('同步到云端失败：' + ((err && err.message) || '网络错误'));
-    }
-  });
+  return JSON.stringify(payload, null, 1);
 }
+function saveTextFile(text, filename){
+  var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 600);
+}
+function publishRemote(){
+  if(!canEdit()){ toast('请先登录维护人后再发布'); return; }
+  if(!remoteReady()){ toast('尚未配置云端仓库'); return; }
+  try{
+    saveTextFile(buildPayloadText(), dataFileName());
+    sync.dirty = false;
+    sync.lastSync = new Date();
+    setSyncState('published');
+    openPublishGuide();
+  }catch(e){
+    toast('生成发布文件失败，请稍后再试');
+  }
+}
+function copyPayload(){
+  if(!canEdit()){ toast('请先登录维护人后再操作'); return; }
+  var text = buildPayloadText();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      toast('已复制族谱数据，可粘贴到仓库文件里');
+    }).catch(function(){ toast('复制失败，请改用下载文件后上传'); });
+  } else {
+    toast('当前浏览器不支持一键复制，请改用下载文件后上传');
+  }
+}
+function openPublishGuide(){
+  var m = $('#pubModal'); if(!m) return;
+  var up = $('#pubUploadLink'); if(up) up.href = uploadUrl();
+  var ed = $('#pubEditLink'); if(ed) ed.href = editUrl();
+  var fn = $('#pubFileName'); if(fn) fn.textContent = dataFileName();
+  var dp = $('#pubPath'); if(dp) dp.textContent = REMOTE.path;
+  m.classList.add('open');
+  m.setAttribute('aria-hidden', 'false');
+}
+
 function cacheLocal(data){
   try{
     return kvSet(CACHE_KEY, JSON.stringify({ savedAt: new Date().toISOString(), data: { familyName: data.familyName, persons: data.persons } }));
@@ -902,24 +931,21 @@ function readCache(){
     return null;
   }).catch(function(){ return null; });
 }
-var saveTimer = null;
 function persist(){
   sync.dirty = true;
   cacheLocal(state);
-  clearTimeout(saveTimer);
-  setSyncState('saving');
-  saveTimer = setTimeout(function(){ pushRemote(); }, 800);
+  setSyncState('pending');
 }
 
-/* ===================== 维护权限：GitHub 访问令牌 ===================== */
+/* ===================== 维护权限：维护口令 ===================== */
 var auth = { editing: false, locked: false };
 function canEdit(){ return auth.editing && !auth.locked; }
 function readSeed(){
   var el = document.getElementById('seedData');
   if(!el) return null;
   try{
-    var s = JSON.parse(el.textContent);
-    if(s && s.readOnly === true && s.data && Array.isArray(s.data.persons) && s.data.persons.length) return s;
+    var sd = JSON.parse(el.textContent);
+    if(sd && sd.readOnly === true && sd.data && Array.isArray(sd.data.persons) && sd.data.persons.length) return sd;
   }catch(e){ return null; }
   return null;
 }
@@ -935,10 +961,10 @@ function applyMode(){
     badge.className = 'mode-badge ' + (auth.locked ? 'is-lock' : (editable ? 'is-edit' : 'is-guest'));
   }
   var title = $('#heroTitle');
-  if(title) title.textContent = editable ? '一谱藏全家，编辑即刻同步' : (auth.locked ? '一谱藏全家，随手可阅' : '一谱藏全家，家人共览最新');
+  if(title) title.textContent = editable ? '一谱藏全家，编辑后一键发布' : (auth.locked ? '一谱藏全家，随手可阅' : '一谱藏全家，家人共览最新');
   var lead = $('#heroLead');
   if(lead) lead.textContent = editable
-    ? '当前为编辑模式：点任意成员卡即可改资料、传照片；改动会自动提交到家族仓库，家人刷新即可看到最新族谱。'
+    ? '当前为编辑模式：点任意成员卡即可改资料、传照片；改完点顶栏「发布更新」下载数据文件，上传到家族仓库后家人即可看到最新族谱。'
     : (auth.locked
         ? '本页为只读分发版，收录了发布时的全部世系与影像资料；如需补充或更正，请联系族谱维护人。'
         : '族谱在线共享：页面每次打开都会从家族仓库读取最新数据，家人无需口令即可浏览完整世系与影像。');
@@ -947,46 +973,40 @@ function applyMode(){
 function openAuthModal(){
   if(auth.locked) return;
   var m = $('#authModal'); if(!m) return;
-  fillInputs(AUTH_FIELDS);
+  var el = $('#authPass'); if(el) el.value = '';
   m.classList.add('open');
   m.setAttribute('aria-hidden', 'false');
-  setTimeout(function(){ try{ $('#authToken').focus(); }catch(e){} }, 60);
+  setTimeout(function(){ try{ $('#authPass').focus(); }catch(e){} }, 60);
+}
+function enterEdit(){
+  auth.editing = true;
+  auth.locked = false;
+  try{ localStorage.setItem(LOGIN_KEY, '1'); }catch(e){}
+  applyMode();
+  closeModal('authModal');
+  toast('已进入编辑模式，改完点「发布更新」即可');
 }
 function submitAuth(){
   if(auth.locked) return;
   var btn = $('#authSubmit');
-  var token = ($('#authToken') && $('#authToken').value || '').trim();
-  applyCfgFrom(AUTH_FIELDS);
-  if(!token){ toast('请填写 GitHub 访问令牌'); return; }
-  if(!remoteReady()){ toast('请填写仓库账号与仓库名'); return; }
-  if(btn){ btn.disabled = true; btn.textContent = '正在校验…'; }
-  verifyRepo().then(function(ok){
-    if(!ok) throw new Error('令牌无效，或无权访问该仓库，请检查仓库名与令牌权限');
-    saveRemoteCfg();
-    return pullRemote({ silent: true, force: true });
-  }).then(function(){
-    auth.editing = true;
-    auth.locked = false;
-    applyMode();
-    closeModal('authModal');
-    toast('已进入编辑模式，改动会自动同步到云端');
-  }).catch(function(err){
-    toast((err && err.message) || '登录失败，请稍后重试');
-  }).then(function(){
-    if(btn){ btn.disabled = false; btn.textContent = '进入编辑模式'; }
-  });
+  var pass = ($('#authPass') && $('#authPass').value || '').trim();
+  if(!pass){ toast('请输入维护口令'); return; }
+  if(pass !== MAINT_PASS){ toast('维护口令不正确'); return; }
+  var done = function(){ if(btn){ btn.disabled = false; btn.textContent = '进入编辑模式'; } };
+  if(btn){ btn.disabled = true; btn.textContent = '正在载入…'; }
+  if(sync.dirty){ enterEdit(); done(); return; }
+  pullRemote({ silent: true }).then(function(){ enterEdit(); done(); });
 }
 function exitEdit(){
   auth.editing = false;
-  REMOTE.token = '';
-  saveRemoteCfg();
-  var t = $('#cfgToken'); if(t) t.value = '';
+  auth.locked = false;
+  try{ localStorage.removeItem(LOGIN_KEY); }catch(e){}
   closeModal('setModal');
   closeDrawer();
   applyMode();
   renderAll();
-  setSyncState('locked');
-  toast('已退出编辑模式，本机保存的访问令牌已清除');
+  setSyncState(sync.dirty ? 'pending' : 'synced');
+  toast('已退出编辑模式');
 }
 function openSettings(){
   if(!canEdit()) return;
@@ -999,32 +1019,37 @@ function bindRemoteUI(){
   var rb = $('#btnRefresh');
   if(rb) rb.onclick = function(){
     if(auth.locked) return;
-    if(sync.dirty && !window.confirm('本机还有未同步到云端的改动，拉取最新会丢弃这些改动，继续吗？')) return;
+    if(sync.dirty && !window.confirm('本机还有未发布的改动，拉取最新会丢弃这些改动，继续吗？')) return;
     pullRemote({ force: true });
   };
+  var pb = $('#btnPublish');
+  if(pb) pb.onclick = function(){ publishRemote(); };
   var sc = $('#btnSaveCfg');
   if(sc) sc.onclick = function(){
     applyCfgFrom(CFG_FIELDS);
     saveRemoteCfg();
-    toast('云同步设置已保存');
+    toast('云端仓库设置已保存');
   };
   var vc = $('#btnVerifyCfg');
   if(vc) vc.onclick = function(){
     applyCfgFrom(CFG_FIELDS);
     saveRemoteCfg();
     verifyRepo().then(function(ok){
-      if(!ok){ toast('无法访问该仓库：请检查仓库账号、仓库名与令牌权限'); return; }
+      if(!ok){ toast('无法访问该仓库：请检查仓库账号与仓库名'); return; }
       toast('仓库可访问，正在拉取最新…');
       return pullRemote({ force: true });
     });
   };
+  var cp = $('#btnCopyData');
+  if(cp) cp.onclick = function(){ copyPayload(); };
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState !== 'visible') return;
     if(auth.locked || !remoteReady()) return;
-    if(sync.dirty || sync.busy || !sync.loaded) return;
+    if(sync.dirty || !sync.loaded) return;
     pullRemote({ silent: true });
   });
 }
+
 /* ===================== 只读浏览视图 ===================== */
 function infoRow(label, value){
   var v = (value === 0 || value) ? esc(value) : '<em>未录</em>';
@@ -2151,7 +2176,7 @@ function bindEvents(){
   if(setBtn) setBtn.onclick = openSettings;
   var authOk = $('#authSubmit');
   if(authOk) authOk.onclick = submitAuth;
-  var passInput = $('#authToken');
+  var passInput = $('#authPass');
   if(passInput) passInput.addEventListener('keydown', function(ev){
     if(ev.key === 'Enter'){ ev.preventDefault(); submitAuth(); }
   });
@@ -2249,7 +2274,7 @@ function boot(){
   }
   loadRemoteCfg();
   bindEvents(); booted = true;
-  setSyncState('idle');
+  setSyncState('loading');
   readCache().then(function(cached){
     if(cached && cached.data && Array.isArray(cached.data.persons) && cached.data.persons.length){
       startWith(normalize(cached.data), false);
