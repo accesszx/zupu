@@ -1,16 +1,91 @@
 {
+  "app": "family-tree-web-json",
+  "version": 2,
   "familyName": "福建仙游三会张氏家族",
-  "updatedAt": "2026-12-20 13:55",
+  "updatedAt": "2026-12-20T06:30:00.000Z",
+  "config": {
+    "maintainerPassword": "zhangzp2026",
+    "readOnly": false,
+    "note": "maintainerPassword 是维护口令，改这里即可改口令；readOnly 设为 true 会隐藏所有编辑入口，变成只读浏览版。本文件为明文数据，请自行备份保管。"
+  },
   "persons": [
-    { "id": "p1", "name": "张守愚", "gender": "male",   "birth": "1893", "death": "1971", "title": "字景仁", "bio": "族中第三世长房。耕读传家，早年在乡里设塾授徒，主持修过一次草谱。（示例数据，请替换为真实族人）", "parentId": null, "spouseIds": ["p2"], "avatar": "", "photos": [] },
-    { "id": "p2", "name": "林雪娥", "gender": "female", "birth": "1896", "death": "1968", "title": "",       "bio": "守愚公之妻，勤俭持家。（示例数据）", "parentId": null, "spouseIds": ["p1"], "avatar": "", "photos": [] },
-    { "id": "p3", "name": "张启元", "gender": "male",   "birth": "1921", "death": "1998", "title": "字伯安", "bio": "曾在县城中学任教三十余年。（示例数据）", "parentId": "p1", "spouseIds": ["p4"], "avatar": "", "photos": [] },
-    { "id": "p4", "name": "陈淑贞", "gender": "female", "birth": "1926", "death": "2010", "title": "",       "bio": "启元公之妻。（示例数据）", "parentId": null, "spouseIds": ["p3"], "avatar": "", "photos": [] },
-    { "id": "p5", "name": "张承志", "gender": "male",   "birth": "1955", "death": "",     "title": "字子远", "bio": "现居福州，从事建筑行业。（示例数据）", "parentId": "p3", "spouseIds": ["p6"], "avatar": "", "photos": [] },
-    { "id": "p6", "name": "王丽华", "gender": "female", "birth": "1958", "death": "",     "title": "",       "bio": "承志之妻。（示例数据）", "parentId": null, "spouseIds": ["p5"], "avatar": "", "photos": [] },
-    { "id": "p7", "name": "张承业", "gender": "male",   "birth": "1960", "death": "",     "title": "",       "bio": "在家乡务农，兼管祠堂事务。（示例数据）", "parentId": "p3", "spouseIds": [], "avatar": "", "photos": [] },
-    { "id": "p8", "name": "张宇轩", "gender": "male",   "birth": "1988", "death": "",     "title": "",       "bio": "大学教师，现居厦门。（示例数据）", "parentId": "p5", "spouseIds": [], "avatar": "", "photos": [] },
-    { "id": "p9", "name": "张宇宁", "gender": "female", "birth": "1992", "death": "",     "title": "",       "bio": "医生，现居福州。（示例数据）", "parentId": "p5", "spouseIds": [], "avatar": "", "photos": [] },
-    { "id": "p10", "name": "张宇桐", "gender": "female", "birth": "1994", "death": "",    "title": "",       "bio": "设计师，现居杭州。（示例数据）", "parentId": "p7", "spouseIds": [], "avatar": "", "photos": [] }
+    {
+      "id": "p1",
+      "name": "张世荣",
+      "gender": "male",
+      "birth": "1901",
+      "death": "1978",
+      "title": "字茂之",
+      "bio": "示例数据：祖辈，务农兼营山货，民国年间主持族中修谱。",
+      "parentId": null,
+      "spouseIds": ["p2"],
+      "avatar": null,
+      "photos": []
+    },
+    {
+      "id": "p2",
+      "name": "陈氏",
+      "gender": "female",
+      "birth": "1905",
+      "death": "1980",
+      "title": "原配",
+      "bio": "示例数据：娘家在本县陈庄。",
+      "parentId": null,
+      "spouseIds": ["p1"],
+      "avatar": null,
+      "photos": []
+    },
+    {
+      "id": "p3",
+      "name": "张守仁",
+      "gender": "male",
+      "birth": "1932",
+      "death": "",
+      "title": "字守仁",
+      "bio": "示例数据：长子，长期在乡任教。",
+      "parentId": "p1",
+      "spouseIds": ["p4"],
+      "avatar": null,
+      "photos": []
+    },
+    {
+      "id": "p4",
+      "name": "林秀英",
+      "gender": "female",
+      "birth": "1936",
+      "death": "",
+      "title": "",
+      "bio": "示例数据：配偶。",
+      "parentId": null,
+      "spouseIds": ["p3"],
+      "avatar": null,
+      "photos": []
+    },
+    {
+      "id": "p5",
+      "name": "张启明",
+      "gender": "male",
+      "birth": "1965",
+      "death": "",
+      "title": "",
+      "bio": "示例数据：孙辈。",
+      "parentId": "p3",
+      "spouseIds": [],
+      "avatar": null,
+      "photos": []
+    },
+    {
+      "id": "p6",
+      "name": "张启华",
+      "gender": "female",
+      "birth": "1968",
+      "death": "",
+      "title": "",
+      "bio": "示例数据：孙辈。",
+      "parentId": "p3",
+      "spouseIds": [],
+      "avatar": null,
+      "photos": []
+    }
   ]
 }
