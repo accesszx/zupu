@@ -355,13 +355,13 @@ body.role-editor .edit-only{display:inline-flex !important;}
       <summary>维护权限与备份说明</summary>
       <div class="text-[15px] leading-relaxed text-[var(--ink-soft)] pb-4">
         <p class="mb-2"><strong>权限分工</strong>：页面默认是「只读浏览」，任何人都能查看世系、资料与照片，但不出现任何编辑入口；族谱的增删与修改由维护人统一负责。</p>
-        <p class="mb-2"><strong>维护人登录</strong>：点顶栏「维护人登录」，输入维护口令即进入编辑模式，可改姓名、性别、生卒年、字号与生平，可增删成员、上传或删除照片；点「权限设置」还能修改口令、生成只读分发版、从备份文件恢复数据或退出编辑模式。</p>
+        <p class="mb-2"><strong>维护人登录</strong>：点顶栏「维护人登录」，输入维护口令即进入编辑模式，可改姓名、性别、生卒年、字号与生平，可增删成员、上传或删除照片；点「权限设置」还能生成只读分发版、从备份文件恢复数据或退出编辑模式。</p>
         <p class="mb-2"><strong>增删成员</strong>：编辑模式下顶栏「新增成员」可新建独立支系，或挂在某位成员名下作为子女；资料面板里也能直接添加配偶与子女。删除时可选择「仅删除本人（子女上移）」或「连同后代整支删除」。</p>
         <p class="mb-2"><strong>调整同一世的顺序</strong>：编辑模式下，卡片右侧的 ◀ ▶ 可把该成员与相邻的同辈对调；资料面板的「世系顺序」区块会显示其同辈排位，也可在那里前后对调。同一代的左右排布由各层父辈的顺序逐级决定，把各房、各支的长幼依次调好后，整代就按新顺序排列。</p>
         <p class="mb-2"><strong>增删图片</strong>：资料面板顶部是头像，下方相册可一次选多张照片；每张照片可「设为主图」（升为头像）或删除，点图可放大查看。上传时图片会自动压缩，避免占满空间。</p>
         <p class="mb-2"><strong>让家人看到最新族谱</strong>：维护人在「权限设置」里点「下载只读分发版」，会得到一个内嵌当前全部世系与照片的网页文件；把它发到家族群里，家人双击即可浏览，页面上不出现任何编辑与登录入口。</p>
         <p class="mb-2"><strong>数据保存</strong>：改动自动写入本机浏览器数据库，关掉页面再打开仍在。清除浏览器数据会丢失，所以建议定期点「导出备份」保存文件；换电脑或换浏览器时，由维护人在「权限设置」里选择该文件恢复数据（含全部照片）。</p>
-        <p class="mb-0">维护口令只认本机：修改后的口令对当前这台电脑生效，其他设备上的页面仍使用文件内置的初始口令。该口令用于防止家人误改，属日常保管措施。</p>
+        <p class="mb-0">维护口令为文件内置的固定口令，用于防止家人误改，属日常保管措施；页面不提供修改口令的入口。</p>
       </div>
     </details>
   </main>
@@ -514,7 +514,7 @@ body.role-editor .edit-only{display:inline-flex !important;}
       <button class="tbtn-primary" type="button" id="authSubmit">进入编辑模式</button>
       <button class="tbtn" type="button" data-close="authModal">取消</button>
     </div>
-    <p class="text-[13px] leading-relaxed text-[var(--ink-soft)] mt-3 mb-0">首次使用可用初始口令 zhangpu2026 解锁，解锁后请立即在「权限设置」中改成自己的口令；口令用于派生加密密钥，忘记后数据无法恢复，请务必记牢。</p>
+    <p class="text-[13px] leading-relaxed text-[var(--ink-soft)] mt-3 mb-0">首次使用可用口令 zhangzp2026 解锁；该口令用于派生加密密钥，请妥善保管。</p>
   </div>
 </div>
 
@@ -525,21 +525,7 @@ body.role-editor .edit-only{display:inline-flex !important;}
       <div class="text-[18px] font-bold">权限设置</div>
       <button class="toggle ml-auto" type="button" data-close="setModal" aria-label="关闭">✕</button>
     </div>
-    <p class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-3">口令只用于派生出加密密钥，数据经 AES-256-GCM 加密后才写入本机；口令本身不落盘、也不保存任何可离线比对的指纹，忘记后无法找回。</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-      <div>
-        <label class="field-label" for="newPass">新维护口令（至少 8 位）</label>
-        <input class="input" id="newPass" type="password" autocomplete="off">
-      </div>
-      <div>
-        <label class="field-label" for="newPass2">再次输入</label>
-        <input class="input" id="newPass2" type="password" autocomplete="off">
-      </div>
-    </div>
-    <div class="flex items-center gap-2 flex-wrap mb-4">
-      <button class="tbtn-primary" type="button" id="btnSavePass">保存新口令</button>
-      <button class="tbtn" type="button" id="btnResetPass">改回初始口令</button>
-    </div>
+    <p class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-3">族谱数据经 AES-256-GCM 加密后才写入本机；解锁口令只用于派生加密密钥，不落盘，也不保存任何可离线比对的指纹。</p>
     <div class="relation-block mb-4">
       <div class="text-[15px] font-bold mb-1">生成只读分发版</div>
       <div class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-2">导出一个内嵌当前族谱数据的网页文件。家人双击打开即可查看完整世系与照片，页面不出现登录与编辑入口，适合在家族群里转发。</div>
@@ -811,7 +797,7 @@ function persist(){
 /* ===================== 维护权限：口令派生密钥，口令与哈希均不落盘 ===================== */
 var REMEMBER_FLAG = 'ft_editor';      /* 本机记住解锁 */
 var KEY_CACHE = 'ft_key_cache';       /* 记住时缓存的派生长钥 */
-var DEFAULT_PASS = 'zhangpu2026';     /* 初始口令：仅用于首次初始化，改过口令后即失效 */
+var DEFAULT_PASS = 'zhangzp2026';     /* 固定口令：用于首次初始化与日常解锁 */
 var auth = { editing: false, locked: false };
 
 function canEdit(){ return auth.editing && !auth.locked; }
@@ -958,42 +944,9 @@ function exitEdit(){
 function openSettings(){
   if(!canEdit()) return;
   var m = $('#setModal'); if(!m) return;
-  $('#newPass').value = '';
-  $('#newPass2').value = '';
   m.classList.add('open');
   m.setAttribute('aria-hidden', 'false');
 }
-function saveNewPass(){
-  if(!canEdit()) return;
-  var a = ($('#newPass').value || '').trim(), b = ($('#newPass2').value || '').trim();
-  if(a.length < 8){ toast('新口令至少 8 位，建议字母与数字混排'); return; }
-  if(a === DEFAULT_PASS){ toast('请勿继续使用初始口令，换一个更安全的'); return; }
-  if(a !== b){ toast('两次输入的口令不一致'); return; }
-  var btn = $('#btnSavePass');
-  if(btn){ btn.disabled = true; btn.textContent = '正在重新加密…'; }
-  createVault(a, state).then(function(pack){
-    return kvSet(VAULT_KEY, pack);
-  }).then(function(){
-    clearKeyCache();
-    $('#newPass').value = ''; $('#newPass2').value = '';
-    toast('新口令已生效，本机数据已用新口令重新加密');
-  }).catch(function(){
-    toast('口令保存失败，请稍后再试');
-  }).then(function(){
-    if(btn){ btn.disabled = false; btn.textContent = '保存新口令'; }
-  });
-}
-function resetPass(){
-  if(!canEdit()) return;
-  if(!window.confirm('将把本机数据改用初始口令重新加密，安全性会明显下降。确定继续吗？')) return;
-  createVault(DEFAULT_PASS, state).then(function(pack){
-    return kvSet(VAULT_KEY, pack);
-  }).then(function(){
-    clearKeyCache();
-    toast('已改回初始口令，建议尽快重设');
-  }).catch(function(){ toast('操作失败，请稍后再试'); });
-}
-
 /* ===================== 只读浏览视图 ===================== */
 function infoRow(label, value){
   var v = (value === 0 || value) ? esc(value) : '<em>未录</em>';
@@ -2122,10 +2075,6 @@ function bindEvents(){
   if(passInput) passInput.addEventListener('keydown', function(ev){
     if(ev.key === 'Enter'){ ev.preventDefault(); submitAuth(); }
   });
-  var savePassBtn = $('#btnSavePass');
-  if(savePassBtn) savePassBtn.onclick = saveNewPass;
-  var resetPassBtn = $('#btnResetPass');
-  if(resetPassBtn) resetPassBtn.onclick = resetPass;
   var makeRoBtn = $('#btnMakeReadonly');
   if(makeRoBtn) makeRoBtn.onclick = downloadReadonly;
   var exitBtn = $('#btnExitEdit');
@@ -2230,7 +2179,7 @@ function boot(){
     if(!pack){
       startWith(normalize(demoState()), false);
       var g0 = $('#treeRoot');
-      if(g0) g0.innerHTML = '<div class="empty-hint">还没有成员<br>请点右上角「维护人登录」，用初始口令 zhangpu2026 解锁后开始录入</div>';
+      if(g0) g0.innerHTML = '<div class="empty-hint">还没有成员<br>请点右上角「维护人登录」，用口令 zhangzp2026 解锁后开始录入</div>';
       return;
     }
     vault.pack = pack;
