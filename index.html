@@ -360,19 +360,6 @@ body.role-editor .edit-only{display:inline-flex !important;}
       </div>
     </section>
 
-    <details class="guide">
-      <summary>维护口令与云端更新说明</summary>
-      <div class="text-[15px] leading-relaxed text-[var(--ink-soft)] pb-4">
-        <p class="mb-2"><strong>数据存在哪</strong>：整份族谱（含照片）保存在家族 GitHub 仓库的一个数据文件里，页面每次打开都会从仓库读取最新版本，所以谁打开，看到的都是同一份族谱。</p>
-        <p class="mb-2"><strong>家人浏览</strong>：任何人打开本页即可查看完整世系与影像，不需要口令、不需要登录。</p>
-        <p class="mb-2"><strong>维护人登录</strong>：点顶栏「维护人登录」，输入维护口令即可进入编辑模式。网页源码里只保存口令的 SHA-256 哈希（<span class="font-mono">MAINT_PASS_HASH</span> 那一行），看不到明文口令；换口令时把新口令的哈希替换进去即可。</p>
-        <p class="mb-2"><strong>改完怎么发布</strong>：编辑模式下改完，点顶栏「发布更新」会下载一份数据文件；把它上传到仓库里原来的数据文件位置（覆盖旧文件）并提交，家人刷新页面即可看到新族谱。</p>
-        <p class="mb-2"><strong>增删成员与照片</strong>：编辑模式下可改姓名、性别、生卒年、字号与生平，可增删成员、上传或删除照片；卡片右侧 ◀ ▶ 可调整同一世的先后顺序。照片上传时会自动压缩，随数据一并打进发布文件。</p>
-        <p class="mb-2"><strong>权限分工</strong>：浏览无需口令；能否真正改动云端数据，最终取决于你是否拥有该仓库的 GitHub 账号写权限，网页口令只是防误改的本机门禁。</p>
-        <p class="mb-2"><strong>备份与迁移</strong>：点「导出备份」可下载一份明文 JSON 备份；在「权限设置」里选择该文件即可恢复数据。也可「下载只读分发版」导出内嵌全部数据的单文件网页，便于离线转发。</p>
-        <p class="mb-0"><strong>关于公开性</strong>：数据文件存放在仓库中，公开仓库意味着凡知道网址者都能浏览族谱内容；如需限制访问，请改用私有仓库。</p>
-      </div>
-    </details>
   </main>
 </div>
 
@@ -533,22 +520,6 @@ body.role-editor .edit-only{display:inline-flex !important;}
       <button class="toggle ml-auto" type="button" data-close="setModal" aria-label="关闭">✕</button>
     </div>
     <p class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-3">族谱以明文 JSON 存放在家族仓库的数据文件里，页面打开即读取最新版本；维护人进入编辑模式后可修改，改完用「发布更新」导出数据文件并上传到仓库。</p>
-    <div class="relation-block mb-4">
-      <div class="text-[15px] font-bold mb-1">云端仓库设置</div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-        <div><label class="field-label" for="cfgOwner">仓库账号</label><input class="input" id="cfgOwner" autocomplete="off"></div>
-        <div><label class="field-label" for="cfgRepo">仓库名</label><input class="input" id="cfgRepo" autocomplete="off"></div>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-        <div><label class="field-label" for="cfgBranch">分支</label><input class="input" id="cfgBranch" autocomplete="off"></div>
-        <div><label class="field-label" for="cfgPath">数据文件路径</label><input class="input" id="cfgPath" autocomplete="off"></div>
-      </div>
-      <p class="text-[13px] leading-relaxed text-[var(--ink-soft)] mb-0">维护口令在源码中以 SHA-256 哈希保存（<span class="font-mono">MAINT_PASS_HASH</span> 一行），只在本机生效，不做云端校验。</p>
-      <div class="flex items-center gap-2 flex-wrap">
-        <button class="tbtn" type="button" id="btnSaveCfg">保存设置</button>
-        <button class="tbtn" type="button" id="btnVerifyCfg">校验并拉取最新</button>
-      </div>
-    </div>
     <div class="relation-block mb-4">
       <div class="text-[15px] font-bold mb-1">更换维护口令哈希</div>
       <div class="text-[14px] leading-relaxed text-[var(--ink-soft)] mb-2">输入新口令，下方会显示其 SHA-256 哈希；复制该哈希，替换网页源码里 <span class="font-mono">MAINT_PASS_HASH</span> 引号中的内容，保存并重新上传网页即生效。</div>
@@ -727,12 +698,11 @@ function fmtStamp(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-
  * 换口令：登录后在「权限设置 → 更换维护口令哈希」里输入新口令，把算出的哈希粘到下面引号中，保存网页重新上传即可。
  * 它只在本机开启编辑模式，不做云端校验。
  */
-var MAINT_PASS_HASH = '9e09a9c31779664dc3f816815d9d56fdb32c119313b3e2db07f651fc7630fa58';
+var MAINT_PASS_HASH = 'd3e8deaeeca68eb75af424fbbe77585437a28a8c5a52b35d71ae00282d6c9e35';
 var CFG_KEY = 'zupu_remote_cfg_v3';
 var LOGIN_KEY = 'zupu_maintain_ok_v1';
 var REMOTE = { owner: 'accesszx', repo: 'zupu', branch: 'main', path: 'data/zupu.json' };
 var sync = { loaded: false, dirty: false, lastSync: null, state: 'idle' };
-var CFG_FIELDS = { owner: '#cfgOwner', repo: '#cfgRepo', branch: '#cfgBranch', path: '#cfgPath' };
 
 function loadRemoteCfg(){
   try{
@@ -752,25 +722,11 @@ function remoteReady(){ return !!(REMOTE.owner && REMOTE.repo && REMOTE.path); }
 function encPath(p){ return String(p || '').split('/').map(encodeURIComponent).join('/'); }
 function rawUrl(){ return 'https://raw.githubusercontent.com/' + REMOTE.owner + '/' + REMOTE.repo + '/' + encodeURIComponent(REMOTE.branch) + '/' + encPath(REMOTE.path); }
 function contentsApi(){ return 'https://api.github.com/repos/' + REMOTE.owner + '/' + REMOTE.repo + '/contents/' + encPath(REMOTE.path); }
-function repoApi(){ return 'https://api.github.com/repos/' + REMOTE.owner + '/' + REMOTE.repo; }
 function dataFileName(){
   var seg = String(REMOTE.path || 'zupu.json').split('/');
   return seg[seg.length - 1] || 'zupu.json';
 }
 
-function fillInputs(ids){
-  Object.keys(ids).forEach(function(k){ var el = $(ids[k]); if(el) el.value = REMOTE[k] || ''; });
-}
-function readInputs(ids){
-  var v = {};
-  Object.keys(ids).forEach(function(k){ var el = $(ids[k]); if(el){ var t = String(el.value || '').trim(); if(t) v[k] = t; } });
-  return v;
-}
-function applyCfgFrom(ids){
-  var v = readInputs(ids);
-  ['owner', 'repo', 'branch', 'path'].forEach(function(k){ if(v[k]) REMOTE[k] = v[k]; });
-  return v;
-}
 function setSyncState(s){
   sync.state = s;
   var dot = $('#saveDot'), txt = $('#saveText');
@@ -817,12 +773,6 @@ function fetchRemoteJson(){
     if(r && r.retry) return readViaRaw();
     return r;
   });
-}
-function verifyRepo(){
-  if(!remoteReady()) return Promise.resolve(false);
-  return fetch(repoApi(), { headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store' })
-    .then(function(res){ return !!res.ok; })
-    .catch(function(){ return false; });
 }
 function pullRemote(opts){
   opts = opts || {};
@@ -1025,7 +975,6 @@ function exitEdit(){
 function openSettings(){
   if(!canEdit()) return;
   var m = $('#setModal'); if(!m) return;
-  fillInputs(CFG_FIELDS);
   m.classList.add('open');
   m.setAttribute('aria-hidden', 'false');
 }
@@ -1038,22 +987,6 @@ function bindRemoteUI(){
   };
   var pb = $('#btnPublish');
   if(pb) pb.onclick = function(){ publishRemote(); };
-  var sc = $('#btnSaveCfg');
-  if(sc) sc.onclick = function(){
-    applyCfgFrom(CFG_FIELDS);
-    saveRemoteCfg();
-    toast('云端仓库设置已保存');
-  };
-  var vc = $('#btnVerifyCfg');
-  if(vc) vc.onclick = function(){
-    applyCfgFrom(CFG_FIELDS);
-    saveRemoteCfg();
-    verifyRepo().then(function(ok){
-      if(!ok){ toast('无法访问该仓库：请检查仓库账号与仓库名'); return; }
-      toast('仓库可访问，正在拉取最新…');
-      return pullRemote({ force: true });
-    });
-  };
   var rd = $('#btnRedownload');
   if(rd) rd.onclick = function(){
     if(!canEdit()){ toast('请先登录维护人后再操作'); return; }
